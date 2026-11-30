@@ -38,6 +38,10 @@ The script checks the microphone privacy parser and writes a signed APK to `rele
 
 [Third-party notices](THIRD_PARTY_NOTICES.txt)
 
+The theme picker includes Instrument Serif, General Sans, Geist, Satoshi, Cal Sans, and Inter. Each theme uses the original font file and a palette drawn from its reference sheet.
+
+The build fetches General Sans and Satoshi from Fontshare and embeds them for the app interface. The standalone files stay in the ignored build cache. The signed APK includes the license notices for all six fonts. [Fontshare license](https://www.fontshare.com/licenses/itf-ffl)
+
 ## Web showcase
 
 GitHub Pages serves the site from `docs/`. After editing `web/showcase.css` or changing Tailwind or daisyUI classes in `docs/index.html`, run `npm --prefix web ci` and `npm --prefix web run build` to regenerate `docs/assets/showcase.css`.

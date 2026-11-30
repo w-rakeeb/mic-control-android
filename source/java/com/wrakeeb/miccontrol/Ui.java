@@ -10,6 +10,7 @@ import android.animation.ValueAnimator;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.text.TextUtils;
+import android.util.SparseArray;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.PathInterpolator;
@@ -27,12 +28,34 @@ final class Ui {
         GLACIER("Glacier", 0xff101216, 0xff1a1e25, 0xff242a34, 0xff383f4c, 0xffb0c8f7, 0xff121b2b),
         GRAPHITE("Graphite", 0xff0a0a0a, 0xff19191a, 0xff2a2a2a, 0xff454545, 0xffe6e3e2, 0xff202020),
         MAUVE("Mauve", 0xff191619, 0xff241e24, 0xff322832, 0xff4d414e, 0xffd7b6c8, 0xff2a1e27),
-        AMBER("Amber", 0xff18181a, 0xff211f2a, 0xff302d3d, 0xff474a79, 0xffe7bf5d, 0xff282131);
+        AMBER("Amber", 0xff18181a, 0xff211f2a, 0xff302d3d, 0xff474a79, 0xffe7bf5d, 0xff282131),
+        INSTRUMENT_SERIF("Instrument Serif", 0xfff2f1ec, 0xfffbfaf6, 0xffe3e0d8, 0xffc7c6c2,
+                0xfffdfcf8, 0xff191916, "InstrumentSerif-Regular.ttf", 400, true),
+        GENERAL_SANS("General Sans", 0xffd9d2c8, 0xfff0ebe3, 0xffebe4da, 0xffb4ac9f,
+                0xfffaf7f1, 0xff1c1a17, "GeneralSans-Variable.ttf", 0, true),
+        GEIST("Geist", 0xff1f1f1f, 0xff272727, 0xff343434, 0xff535353,
+                0xffefefef, 0xff191919, "Geist-Variable.ttf", 0, false),
+        SATOSHI("Satoshi", 0xff3b4fd2, 0xff242d7a, 0xff202a71, 0xff8291e2,
+                0xff222e7a, 0xfff5f7ff, "Satoshi-Variable.ttf", 0, false),
+        CAL_SANS("Cal Sans", 0xffe2664c, 0xfffcf4f1, 0xfff9d8d1, 0xffb4513a,
+                0xff56271d, 0xfffffbf7, "CalSans-SemiBold.ttf", 600, true),
+        INTER("Inter", 0xff6f8a6b, 0xffdae1d9, 0xffd1dcce, 0xff3f503e,
+                0xff293328, 0xfff5f7f4, "Inter-Variable.ttf", 0, true);
 
         final String label;
         final int background, surface, raised, divider, accent, onAccent;
+        final int ink, muted, alert, muteSurface;
+        final boolean lightChrome;
+        private final String font;
+        private final int staticWeight;
+        private final SparseArray<Typeface> faces = new SparseArray<>();
 
         Palette(String label, int background, int surface, int raised, int divider, int accent, int onAccent) {
+            this(label, background, surface, raised, divider, accent, onAccent, null, 0, false);
+        }
+
+        Palette(String label, int background, int surface, int raised, int divider, int accent, int onAccent,
+                String font, int staticWeight, boolean lightChrome) {
             this.label = label;
             this.background = background;
             this.surface = surface;
@@ -40,7 +63,57 @@ final class Ui {
             this.divider = divider;
             this.accent = accent;
             this.onAccent = onAccent;
+            this.font = font;
+            this.staticWeight = staticWeight;
+            this.lightChrome = lightChrome;
+            ink = lightChrome ? 0xff151514 : INK;
+            int secondary = lightChrome ? 0xff242222 : MUTED;
+            muted = contrast(secondary, background) >= 4.5 ? secondary : ink;
+            alert = lightChrome ? 0xff762b26 : RED;
+            muteSurface = lightChrome ? 0xfff8e2dc : MUTE_SURFACE;
         }
+
+        Typeface face(Context context, int weight) {
+            if (font == null) {
+                if (weight >= 700) return Typeface.create(Typeface.DEFAULT, weight, false);
+                return Typeface.create(weight >= 500 ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL);
+            }
+            int resolved = staticWeight == 0 ? weight : staticWeight;
+            Typeface cached = faces.get(resolved);
+            if (cached != null) return cached;
+            Typeface.Builder builder = new Typeface.Builder(context.getAssets(), "fonts/" + font)
+                    .setWeight(resolved).setFallback("sans-serif");
+            if (staticWeight == 0) builder.setFontVariationSettings("'wght' " + resolved);
+            Typeface face = builder.build();
+            if (face == null) throw new IllegalStateException("Unable to load " + font);
+            faces.put(resolved, face);
+            return face;
+        }
+
+        int textSize(int size) {
+            return font != null && font.startsWith("InstrumentSerif") && size <= 20 ? size + 2 : size;
+        }
+
+        int accentFor(int fill) {
+            return contrast(accent, fill) >= 4.5 ? accent : ink;
+        }
+
+        int alertFor(int fill) {
+            return contrast(alert, fill) >= 4.5 ? alert : ink;
+        }
+
+        int primaryButtonInk() {
+            return font == null ? INK : accent;
+        }
+
+        boolean customFont() {
+            return font != null;
+        }
+    }
+
+    private static double contrast(int foreground, int background) {
+        double a = Color.luminance(foreground), b = Color.luminance(background);
+        return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
     }
 
     enum MicState { CHECKING, UNMUTED, MUTED, BLOCKED }
@@ -147,7 +220,7 @@ final class Ui {
                     : mic.blocked() ? "Blocked" : !mic.muteKnown ? "Checking" : mic.muted ? "Muted" : "Unmuted";
             String action = access ? (mic.softwareBlocked() ? "allow microphone access" : "block microphone access")
                     : (mic.muted ? "unmute microphone" : "mute microphone");
-            int fore = off ? RED : palette.accent;
+            int fore = off ? palette.alertFor(palette.surface) : palette.accentFor(palette.surface);
             int opacityIndex = Math.max(0, Math.min(2, prefs.getInt(FloatingMicService.OPACITY, 2)));
             int opacity = FloatingMicService.OPACITIES[opacityIndex];
             int background = (Math.round(255 * opacity / 100f) << 24) | (palette.surface & 0xffffff);
@@ -156,6 +229,9 @@ final class Ui {
             setMinimumHeight(dp(context, height(prefs)));
             setBackground(touch(context, background, 14, fore));
             icon.style(off, fore, palette.surface);
+            label.setTextColor(palette.ink);
+            label.setTypeface(palette.face(context, 500));
+            label.setTextSize(palette.textSize(12));
             label.setText(state);
             label.setVisibility(prefs.getBoolean(FloatingMicService.LABEL, false) ? VISIBLE : GONE);
             setContentDescription("Mic Control floating button, " + state + ", " + action);

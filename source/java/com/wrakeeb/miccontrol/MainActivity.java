@@ -7,7 +7,6 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Insets;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.*;
@@ -72,7 +71,16 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(palette.background);
         getWindow().setNavigationBarColor(palette.background);
         setContentView(makeScreen());
+        setSystemBarIcons(getWindow());
         Ui.reveal(primary, 10, .78f, 310);
+    }
+
+    private void setSystemBarIcons(Window window) {
+        WindowInsetsController controller = window.getInsetsController();
+        if (controller == null) return;
+        int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        controller.setSystemBarsAppearance(palette.lightChrome ? mask : 0, mask);
     }
 
     private ScrollView makeScreen() {
@@ -93,7 +101,7 @@ public final class MainActivity extends Activity {
         mark.setImageResource(R.drawable.ic_app);
         mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         header.addView(mark, new LinearLayout.LayoutParams(dp(32), dp(32)));
-        TextView name = text("Mic Control", 21, Ui.INK, true);
+        TextView name = text("Mic Control", 21, palette.ink, true);
         name.setPadding(dp(10), 0, 0, 0);
         name.setAccessibilityHeading(true);
         header.addView(name, weighted());
@@ -109,8 +117,8 @@ public final class MainActivity extends Activity {
         quickLabel = text("Quick mute", 15, palette.onAccent, true);
         titles.addView(quickLabel);
         status = text("Checking…", 38, palette.onAccent, true);
-        status.setTypeface(Typeface.create(Typeface.DEFAULT, 700, false));
-        status.setLetterSpacing(-.045f);
+        status.setTypeface(palette.face(this, 700));
+        status.setLetterSpacing(palette.customFont() ? 0 : -.045f);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         titles.addView(status, margin(6, 0));
         identity.addView(titles, weighted());
@@ -119,7 +127,7 @@ public final class MainActivity extends Activity {
         emblem.leftMargin = dp(10);
         identity.addView(micIcon, emblem);
         primary.addView(identity);
-        description = text("", 14, Ui.MUTED, false);
+        description = text("", 14, palette.muted, false);
         description.setVisibility(View.GONE);
         primary.addView(description, margin(4, 0));
         mute = button("Mute microphone", () -> mic.toggle(false));
@@ -152,7 +160,7 @@ public final class MainActivity extends Activity {
         quick.addView(actions, margin(12, 0));
         content.addView(quick, margin(17, 0));
 
-        notice = text("", 14, palette.accent, false);
+        notice = text("", 14, palette.accentFor(palette.background), false);
         notice.setVisibility(View.GONE);
         notice.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         content.addView(notice, margin(12, 0));
@@ -171,15 +179,15 @@ public final class MainActivity extends Activity {
             micState = state;
             boolean open = state == Ui.MicState.UNMUTED;
             boolean closed = state == Ui.MicState.BLOCKED || state == Ui.MicState.MUTED;
-            int surface = open ? palette.accent : closed ? Ui.MUTE_SURFACE : palette.surface;
-            int ink = open ? palette.onAccent : closed ? Ui.RED : Ui.INK;
+            int surface = open ? palette.accent : closed ? palette.muteSurface : palette.surface;
+            int ink = open ? palette.onAccent : closed ? palette.alert : palette.ink;
             primary.setBackground(Ui.shape(this, surface, 16, 0));
             quickLabel.setTextColor(ink);
             status.setTextColor(ink);
             description.setTextColor(ink);
             micIcon.style(closed, ink, surface);
-            Ui.buttonStyle(mute, open ? palette.onAccent : closed ? Ui.RED : palette.raised,
-                    closed ? Ui.MUTE_SURFACE : Ui.INK);
+            Ui.buttonStyle(mute, open ? palette.onAccent : closed ? palette.alert : palette.raised,
+                    open ? palette.primaryButtonInk() : closed ? palette.muteSurface : palette.ink);
             status.setText(blocked ? "Access blocked" : !mic.muteKnown ? "Checking…" : muted ? "Muted" : "Unmuted");
             if (animate) Ui.reveal(status, 6, .48f, 255);
         }
@@ -192,7 +200,8 @@ public final class MainActivity extends Activity {
         mute.setEnabled(mic.muteKnown && !blocked && !mic.busy);
         accessValue.setText(mic.privacyKnown() ? blocked ? "Blocked" : "Allowed"
                 : mic.connecting() ? "Connecting…" : !mic.supportsPrivacy ? "In Settings" : "Needs setup");
-        accessValue.setTextColor(blocked ? Ui.RED : mic.privacyKnown() ? palette.accent : Ui.MUTED);
+        accessValue.setTextColor(blocked ? palette.alertFor(palette.background)
+                : mic.privacyKnown() ? palette.accentFor(palette.background) : palette.muted);
         if (!mic.supportsPrivacy) access.setText("Open Android privacy settings");
         else if (mic.connecting()) access.setText("Connecting to Shizuku…");
         else if (mic.privacyKnown()) {
@@ -203,7 +212,7 @@ public final class MainActivity extends Activity {
                 && (!mic.privacyKnown() || (mic.privacy & PrivacyState.HARDWARE) == 0 || mic.softwareBlocked()));
 
         floatingValue.setText(mic.floating ? "On" : "Off");
-        floatingValue.setTextColor(mic.floating ? palette.accent : Ui.MUTED);
+        floatingValue.setTextColor(mic.floating ? palette.accentFor(palette.background) : palette.muted);
         floating.setText(mic.floating ? "Hide button" : "Show button");
         notice.setText(mic.notice);
         notice.setVisibility(mic.notice.isEmpty() ? View.GONE : View.VISIBLE);
@@ -264,7 +273,7 @@ public final class MainActivity extends Activity {
 
         FrameLayout previewSurface = new FrameLayout(this);
         previewSurface.setBackground(Ui.shape(this, palette.background, 12, 0));
-        TextView previewLabel = text("Preview", 13, Ui.MUTED, true);
+        TextView previewLabel = text("Preview", 13, palette.muted, true);
         FrameLayout.LayoutParams labelSpace = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         labelSpace.setMargins(dp(12), dp(9), dp(12), 0);
         previewSurface.addView(previewLabel, labelSpace);
@@ -289,11 +298,12 @@ public final class MainActivity extends Activity {
 
         Switch snap = new Switch(this);
         snap.setText("Snap to screen edge");
-        snap.setTextColor(Ui.INK);
-        snap.setTextSize(15);
+        snap.setTextColor(palette.ink);
+        snap.setTextSize(palette.textSize(15));
+        snap.setTypeface(palette.face(this, 400));
         snap.setMinHeight(dp(48));
         snap.setThumbTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
-                new int[]{palette.accent, Ui.MUTED}));
+                new int[]{palette.accentFor(palette.surface), palette.muted}));
         snap.setTrackTintList(ColorStateList.valueOf(palette.divider));
         snap.setChecked(prefs.getBoolean(FloatingMicService.SNAP, true));
         snap.setOnCheckedChangeListener((view, checked) -> prefs.edit().putBoolean(FloatingMicService.SNAP, checked).apply());
@@ -308,6 +318,7 @@ public final class MainActivity extends Activity {
     private void chooseTheme() {
         LinearLayout sheet = column();
         RadioGroup choices = new RadioGroup(this);
+        choices.setOrientation(LinearLayout.VERTICAL);
         Ui.Palette[] options = Ui.Palette.values();
         sheet.addView(panelHeader("Theme", () -> {
             int selected = choices.indexOfChild(choices.findViewById(choices.getCheckedRadioButtonId()));
@@ -325,15 +336,17 @@ public final class MainActivity extends Activity {
             RadioButton choice = new RadioButton(this);
             choice.setId(View.generateViewId());
             choice.setText(option.label);
-            choice.setTextSize(16);
-            choice.setTextColor(Ui.INK);
+            choice.setTextSize(option.textSize(16));
+            choice.setTypeface(option.face(this, 500));
+            choice.setTextColor(option.ink);
             choice.setMinHeight(dp(58));
             choice.setGravity(Gravity.CENTER_VERTICAL);
             choice.setPadding(dp(12), dp(6), dp(14), dp(6));
             choice.setCompoundDrawablePadding(dp(10));
             choice.setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
-                    new int[]{option.accent, Ui.MUTED}));
-            GradientDrawable swatch = Ui.shape(this, option.accent, 6, 0);
+                    new int[]{option.accentFor(option.raised), option.muted}));
+            GradientDrawable swatch = Ui.shape(this, option.customFont() ? option.background : option.accent,
+                    6, option.divider);
             swatch.setBounds(0, 0, dp(42), dp(24));
             choice.setCompoundDrawablesRelative(null, null, swatch, null);
             choice.setBackground(Ui.touch(this, option.raised, 10, option.divider));
@@ -342,13 +355,19 @@ public final class MainActivity extends Activity {
             choices.addView(choice, spacing);
             if (option == palette) choices.check(choice.getId());
         }
-        showPanel(sheet, 368);
+        showPanel(sheet, 664);
+        scroll.post(() -> {
+            View selected = choices.findViewById(choices.getCheckedRadioButtonId());
+            if (selected != null && selected.getBottom() > scroll.getHeight()) {
+                scroll.scrollTo(0, selected.getTop() - dp(16));
+            }
+        });
     }
 
     private LinearLayout panelHeader(String label, Runnable finish) {
         LinearLayout toolbar = row();
         toolbar.setPadding(dp(20), dp(12), dp(14), dp(7));
-        TextView title = text(label, 23, Ui.INK, true);
+        TextView title = text(label, 23, palette.ink, true);
         title.setAccessibilityHeading(true);
         toolbar.addView(title, weighted());
         Button done = button("Done", finish);
@@ -383,10 +402,11 @@ public final class MainActivity extends Activity {
         window.setWindowAnimations(ValueAnimator.areAnimatorsEnabled() ? R.style.PanelMotion : 0);
         window.setLayout(Math.min(width - dp(16), dp(520)), Math.min(dp(maxHeight), (int) (height * .91f)));
         customization.show();
+        setSystemBarIcons(window);
     }
 
     private void group(LinearLayout parent, String title, String[] labels, int value, IntConsumer change) {
-        TextView header = text(title, 14, Ui.MUTED, true);
+        TextView header = text(title, 14, palette.muted, true);
         header.setAccessibilityHeading(true);
         parent.addView(header, margin(13, 5));
         RadioGroup choices = new RadioGroup(this);
@@ -399,11 +419,11 @@ public final class MainActivity extends Activity {
             choice.setId(View.generateViewId());
             choice.setButtonDrawable((android.graphics.drawable.Drawable) null);
             choice.setText(labels[i]);
-            choice.setTextSize(14);
+            choice.setTextSize(palette.textSize(14));
             choice.setMinimumHeight(dp(48));
             choice.setGravity(Gravity.CENTER);
             choice.setPadding(dp(4), dp(5), dp(4), dp(5));
-            choice.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            choice.setTypeface(palette.face(this, 500));
             RadioGroup.LayoutParams space = new RadioGroup.LayoutParams(0, -2, 1);
             if (i > 0) space.leftMargin = dp(4);
             choices.addView(choice, space);
@@ -425,7 +445,7 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < choices.getChildCount(); i++) {
             RadioButton choice = (RadioButton) choices.getChildAt(i);
             boolean selected = choice.isChecked();
-            choice.setTextColor(selected ? palette.onAccent : Ui.INK);
+            choice.setTextColor(selected ? palette.onAccent : palette.ink);
             choice.setBackground(Ui.touch(this, selected ? palette.accent : palette.background, 7, 0));
         }
     }
@@ -450,15 +470,15 @@ public final class MainActivity extends Activity {
 
     private void heading(LinearLayout parent, String name, String subline) {
         LinearLayout labels = column();
-        TextView title = text(name, 18, Ui.INK, true);
+        TextView title = text(name, 18, palette.ink, true);
         title.setAccessibilityHeading(true);
         labels.addView(title);
-        labels.addView(text(subline, 14, Ui.MUTED, false), margin(2, 0));
+        labels.addView(text(subline, 14, palette.muted, false), margin(2, 0));
         parent.addView(labels, weighted());
     }
 
     private TextView sectionValue(LinearLayout heading) {
-        TextView value = text("", 14, Ui.MUTED, true);
+        TextView value = text("", 14, palette.muted, true);
         value.setGravity(Gravity.END);
         value.setMaxWidth(dp(112));
         LinearLayout.LayoutParams space = new LinearLayout.LayoutParams(-2, -2);
@@ -470,9 +490,9 @@ public final class MainActivity extends Activity {
     private TextView text(String value, int sp, int color, boolean medium) {
         TextView view = new TextView(this);
         view.setText(value);
-        view.setTextSize(sp);
+        view.setTextSize(palette.textSize(sp));
         view.setTextColor(color);
-        view.setTypeface(Typeface.create(medium ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+        view.setTypeface(palette.face(this, medium ? 500 : 400));
         return view;
     }
 
@@ -480,15 +500,15 @@ public final class MainActivity extends Activity {
         Button button = new Button(this);
         button.setAllCaps(false);
         button.setText(value);
-        button.setTextSize(15);
-        button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        button.setTextSize(palette.textSize(15));
+        button.setTypeface(palette.face(this, 500));
         button.setStateListAnimator(null);
         button.setMinimumWidth(0);
         button.setMinWidth(0);
         button.setMinimumHeight(dp(48));
         button.setMinHeight(dp(48));
         button.setPadding(dp(10), dp(6), dp(10), dp(6));
-        Ui.buttonStyle(button, palette.raised, Ui.INK);
+        Ui.buttonStyle(button, palette.raised, palette.ink);
         Ui.pressFeedback(button);
         button.setOnClickListener(view -> action.run());
         return button;

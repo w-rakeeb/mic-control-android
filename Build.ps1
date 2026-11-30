@@ -36,9 +36,31 @@ $libs = foreach ($module in 'api','provider','aidl','shared') {
 }
 $generated = New-Item -ItemType Directory -Force "$build\generated"
 $classes = New-Item -ItemType Directory -Force "$build\classes"
+$assets = New-Item -ItemType Directory -Force "$build\assets"
+$fonts = New-Item -ItemType Directory -Force "$assets\fonts"
+Copy-Item -Path 'source\assets\fonts\*' -Destination $fonts.FullName -Force
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$fontshareCache = New-Item -ItemType Directory -Force "$work\font-themes"
+foreach ($font in @(@('general-sans', 'GeneralSans'), @('satoshi', 'Satoshi'))) {
+    $slug, $name = $font
+    $archive = Join-Path $fontshareCache.FullName "$slug.zip"
+    if (!(Test-Path -LiteralPath $archive)) {
+        Invoke-Checked curl.exe @('--fail','--silent','--show-error','--location',
+            "https://api.fontshare.com/v2/fonts/download/$slug",'--output',"$archive.download")
+        Move-Item -LiteralPath "$archive.download" -Destination $archive
+    }
+    $zip = [IO.Compression.ZipFile]::OpenRead($archive)
+    try {
+        foreach ($file in @(@("Fonts/TTF/$name-Variable.ttf","$name-Variable.ttf"), @('License/FFL.txt',"$name-FFL.txt"))) {
+            $entry = $zip.GetEntry("${name}_Complete/$($file[0])")
+            if ($null -eq $entry) { throw "Missing $($file[0]) in $archive" }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $fonts.FullName $file[1]), $true)
+        }
+    } finally { $zip.Dispose() }
+}
 Invoke-Checked "$tools\aapt2.exe" @('compile','--dir','source\res','-o',"$build\resources.zip")
 Invoke-Checked "$tools\aapt2.exe" @('link','-I',$android,'--manifest','source\AndroidManifest.xml','--java',
-    $generated.FullName,'-o',"$build\unsigned.apk","$build\resources.zip")
+    $generated.FullName,'-A',$assets.FullName,'-o',"$build\unsigned.apk","$build\resources.zip")
 Invoke-Checked "$tools\aidl.exe" @('-Isource\aidl','-o', $generated.FullName, 'source\aidl\com\wrakeeb\miccontrol\IPrivacyShell.aidl')
 $sources = @(Get-ChildItem -File -Filter '*.java' -Recurse -Path 'source\java',$generated.FullName | Select-Object -ExpandProperty FullName)
 Invoke-Checked 'javac.exe' (@('-encoding','UTF-8','--release','11','-classpath',(@($android)+$libs -join ';'),'-d',$classes.FullName)+$sources)

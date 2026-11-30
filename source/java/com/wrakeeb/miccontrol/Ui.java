@@ -14,13 +14,14 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.animation.PathInterpolator;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 final class Ui {
     static final int INK = 0xfff3f4f6, MUTED = 0xffb8bfcb, RED = 0xffffb7b3;
-    static final int MUTE_SURFACE = 0xff2b2228;
-    private static final PathInterpolator MOVE = new PathInterpolator(.2f, .72f, .2f, 1);
+    static final int HAIRLINE = 0x1af3f4f6;
+    private static final PathInterpolator MOVE = new PathInterpolator(.22f, 1, .36f, 1);
     private static final String THEME = "appearance_palette";
 
     enum Palette {
@@ -106,6 +107,60 @@ final class Ui {
         int disabledInk = Color.luminance(fill) > .5f ? 0xff4b566b : MUTED;
         button.setTextColor(new ColorStateList(new int[][]{{-android.R.attr.state_enabled}, {}},
                 new int[]{disabledInk, ink}));
+    }
+
+    static final class SignalPath extends FrameLayout {
+        private final Palette palette;
+        private final MicIcon icon;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private MicState state = MicState.CHECKING;
+
+        SignalPath(Context context, Palette palette) {
+            super(context);
+            this.palette = palette;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            setBackground(shape(context, palette.background, 12, 0));
+            setWillNotDraw(false);
+            icon = new MicIcon(context);
+            FrameLayout.LayoutParams iconSpace = new FrameLayout.LayoutParams(dp(context, 32), dp(context, 32),
+                    Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            iconSpace.leftMargin = dp(context, 12);
+            addView(icon, iconSpace);
+        }
+
+        void showState(MicState state) {
+            this.state = state;
+            boolean cut = state == MicState.MUTED || state == MicState.BLOCKED;
+            icon.style(cut, state == MicState.UNMUTED ? palette.accent : cut ? RED : MUTED, palette.background);
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            Context context = getContext();
+            float start = dp(context, 52), end = getWidth() - dp(context, 20), y = getHeight() / 2f;
+            if (end <= start) return;
+            float gate = (start + end) / 2f;
+            float gap = Math.min(dp(context, 12), (end - start) / 4f);
+            boolean open = state == MicState.UNMUTED;
+            boolean cut = state == MicState.MUTED || state == MicState.BLOCKED;
+            int input = open ? palette.accent : cut ? RED : MUTED;
+            int output = open ? palette.accent : MUTED;
+
+            paint.setStrokeWidth(dp(context, 1.5f));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setColor(input);
+            canvas.drawLine(start, y, gate - gap, y, paint);
+            if (open || cut) canvas.drawLine(gate - gap, y, gate + gap, open ? y : y - dp(context, 10), paint);
+            paint.setColor(output);
+            canvas.drawLine(gate + gap, y, end - dp(context, 4), y, paint);
+            canvas.drawCircle(end, y, dp(context, 4), paint);
+            paint.setStyle(Paint.Style.FILL);
+            canvas.drawCircle(gate + gap, y, dp(context, 3), paint);
+            paint.setColor(input);
+            canvas.drawCircle(gate - gap, y, dp(context, 3), paint);
+        }
     }
 
     static final class Bubble extends LinearLayout {

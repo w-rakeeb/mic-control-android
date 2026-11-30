@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="mic-control">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Download Mic Control for Android. Quick mute, Android microphone privacy with Shizuku, and a customizable floating control.">
+  <meta name="theme-color" content="#101216">
+  <title>Mic Control for Android</title>
+  <link rel="stylesheet" href="assets/showcase.css">
+</head>
+<body>
+  <header class="layout masthead">
+    <a class="wordmark" href="./">Mic Control</a>
+    <nav aria-label="Main">
+      <a href="#install">Install guide</a>
+      <a href="https://github.com/w-rakeeb/mic-control-android">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="hero-card" aria-labelledby="hero-title">
+      <div class="download">
+        <div class="download-copy">
+          <h1 id="hero-title">Mute in<br> one tap.</h1>
+          <p>Quick-mute your Android mic, block microphone access, or put either control in a floating button.</p>
+          <div class="download-action">
+            <a class="btn btn-primary" href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.0.0/Mic-Control-1.0.0.apk">
+              Download APK <span aria-hidden="true">↓</span>
+            </a>
+            <span class="version">Android 12+ · v1.0.0</span>
+          </div>
+        </div>
+        <a class="handoff" href="https://w-rakeeb.github.io/mic-control-android/">
+          <img src="assets/download-qr.png" alt="" width="148" height="148">
+          <span><strong>Download on your phone</strong><br>Scan with your Android camera.</span>
+        </a>
+      </div>
+
+      <fieldset class="preview">
+        <legend class="sr-only">Choose an app screenshot</legend>
+        <div class="picker">
+          <input class="sr-only" type="radio" name="preview" id="preview-controls" checked>
+          <label for="preview-controls">Main screen</label>
+          <input class="sr-only" type="radio" name="preview" id="preview-floating">
+          <label for="preview-floating">Floating button</label>
+        </div>
+        <div class="phone">
+          <img class="main-screen" src="screenshots/microphone-controls.png" alt="Mic Control with the microphone unmuted, microphone access allowed, and the floating button off" width="1172" height="1908" fetchpriority="high">
+          <img class="floating-screen" src="screenshots/floating-button-settings.png" alt="Customize the floating button’s action, label, size, opacity, and edge snapping" width="1220" height="1994">
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="controls" aria-labelledby="controls-title">
+      <h2 id="controls-title">Control options</h2>
+      <article class="control">
+        <figure class="detail-image">
+          <img src="screenshots/quick-mute-detail.png" alt="Mic unmuted status with the Mute microphone button" width="1144" height="616" loading="lazy">
+        </figure>
+        <div class="detail-copy">
+          <h3>Quick mute</h3>
+          <p>Toggle Android’s microphone mute setting. Ready to use as soon as you install the app.</p>
+        </div>
+      </article>
+      <article class="control">
+        <figure class="detail-image">
+          <img src="screenshots/mic-access-detail.png" alt="Microphone access status with the Block mic access button" width="1144" height="512" loading="lazy">
+        </figure>
+        <div class="detail-copy">
+          <h3>Block mic access</h3>
+          <p>Use Android’s microphone privacy switch. Start Shizuku and allow Mic Control when prompted.</p>
+          <a class="link" href="https://shizuku.rikka.app/guide/setup/">Shizuku setup guide <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <article class="control">
+        <figure class="detail-image">
+          <img src="screenshots/floating-detail.png" alt="Floating button settings for the label, size, and opacity" width="1122" height="895" loading="lazy">
+        </figure>
+        <div class="detail-copy">
+          <h3>Floating button</h3>
+          <p>Drag the button where you want it. Pick which mic control it toggles and set its size, label, and opacity.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">Install on Android</h2>
+        <p>Requires Android 12 or newer. The APK is signed and hosted on GitHub Releases.</p>
+        <a class="link" href="https://github.com/w-rakeeb/mic-control-android/releases/latest">Release notes and checksum <span aria-hidden="true">↗</span></a>
+      </div>
+      <ol>
+        <li><strong>Download the APK.</strong> Open it on your Android phone.</li>
+        <li><strong>Follow the installation prompt.</strong> If Android asks, allow installs from the app that opened the APK.</li>
+        <li><strong>Open Mic Control.</strong> Tap Mute microphone, or tap Show button and allow display over other apps to enable the floating control.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="layout footer-row">
+    <span>Mic Control for Android</span>
+    <nav aria-label="Project">
+      <a href="https://github.com/w-rakeeb/mic-control-android#readme">Source and build guide</a>
+      <a href="https://github.com/w-rakeeb/mic-control-android/issues">Report an issue</a>
+    </nav>
+  </footer>
+</body>
+</html>

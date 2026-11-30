@@ -1,5 +1,6 @@
 /work/
 /release/
+/web/node_modules/
 *.apk
 *.idsig
 *.p12

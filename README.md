@@ -2,11 +2,11 @@
 
 Mute your microphone from one screen, block microphone access through Android’s privacy control, or keep either action within reach of a floating button.
 
-**[Download the APK](https://github.com/w-rakeeb/mic-control-android/releases/latest)** · Android 12 and newer · [Report an issue](https://github.com/w-rakeeb/mic-control-android/issues)
+**[Download the APK](https://github.com/w-rakeeb/mic-control-android/releases/latest)** · Android 12 and newer · [View the download page](https://w-rakeeb.github.io/mic-control-android/)
 
-![Mic Control on Android, showing the microphone controls and the floating button customization dialog](docs/screenshots/showcase.png)
+[![The Mic Control download page, with the APK link, a phone download QR code, and a OnePlus screenshot](docs/screenshots/download-preview.png)](https://w-rakeeb.github.io/mic-control-android/)
 
-[View microphone controls](docs/screenshots/microphone-controls.png) · [View floating button settings](docs/screenshots/floating-button-settings.png)
+[Microphone controls screenshot](docs/screenshots/microphone-controls.png) · [Floating button settings screenshot](docs/screenshots/floating-button-settings.png) · [Previous showcase](https://github.com/w-rakeeb/mic-control-android/blob/eed118d38a6e9c015fd875f09bc2b75474b43c24/README.md)
 
 ## Install
 
@@ -37,3 +37,11 @@ On Windows, install JDK 21, Android SDK Platform 36, and Android SDK Build-Tools
 The script checks the microphone privacy parser and writes a signed APK to `release\Mic Control.apk`. Local builds use the signing key in `work` and create one on the first build. Keep that key to update APKs signed by your local build.
 
 [Third-party notices](THIRD_PARTY_NOTICES.txt)
+
+## Web showcase
+
+GitHub Pages serves the site from `docs/`. After editing `web/showcase.css` or changing Tailwind or daisyUI classes in `docs/index.html`, run `npm --prefix web ci` and `npm --prefix web run build` to regenerate `docs/assets/showcase.css`.
+
+The QR handoff and screenshot selector draw on two 21st.dev references. [App Download Section](https://21st.dev/@ravikatiyar162/components/app-download-section) · [Phone Mockups by Solace UI](https://21st.dev/@solaceui/components/phone-mockups-1)
+
+[Stylesheet licenses](docs/assets/stylesheet-licenses.txt) · [Report an issue](https://github.com/w-rakeeb/mic-control-android/issues)

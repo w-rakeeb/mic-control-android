@@ -1,0 +1,7 @@
+/work/
+/release/
+*.apk
+*.idsig
+*.p12
+*.jks
+*.keystore

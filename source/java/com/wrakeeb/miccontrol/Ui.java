@@ -9,6 +9,9 @@ import android.animation.StateListAnimator;
 import android.animation.ValueAnimator;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.graphics.fonts.Font;
+import android.graphics.fonts.FontFamily;
+import android.graphics.fonts.FontStyle;
 import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.Gravity;
@@ -17,6 +20,7 @@ import android.view.animation.PathInterpolator;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.io.IOException;
 
 final class Ui {
     static final int INK = 0xfff3f4f6, MUTED = 0xffb8bfcb, RED = 0xffffb7b3;
@@ -81,13 +85,18 @@ final class Ui {
             int resolved = staticWeight == 0 ? weight : staticWeight;
             Typeface cached = faces.get(resolved);
             if (cached != null) return cached;
-            Typeface.Builder builder = new Typeface.Builder(context.getAssets(), "fonts/" + font)
-                    .setWeight(resolved).setFallback("sans-serif");
-            if (staticWeight == 0) builder.setFontVariationSettings("'wght' " + resolved);
-            Typeface face = builder.build();
-            if (face == null) throw new IllegalStateException("Unable to load " + font);
-            faces.put(resolved, face);
-            return face;
+            try {
+                Font.Builder builder = new Font.Builder(context.getAssets(), "fonts/" + font).setWeight(resolved);
+                if (staticWeight == 0) builder.setFontVariationSettings("'wght' " + resolved);
+                FontFamily family = new FontFamily.Builder(builder.build()).build();
+                Typeface face = new Typeface.CustomFallbackBuilder(family)
+                        .setSystemFallback("sans-serif")
+                        .setStyle(new FontStyle(resolved, FontStyle.FONT_SLANT_UPRIGHT)).build();
+                faces.put(resolved, face);
+                return face;
+            } catch (IOException e) {
+                throw new IllegalStateException("Unable to load " + font, e);
+            }
         }
 
         int textSize(int size) {

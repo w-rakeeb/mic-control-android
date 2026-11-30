@@ -60,7 +60,7 @@ foreach ($font in @(@('general-sans', 'GeneralSans'), @('satoshi', 'Satoshi'))) 
 }
 Invoke-Checked "$tools\aapt2.exe" @('compile','--dir','source\res','-o',"$build\resources.zip")
 Invoke-Checked "$tools\aapt2.exe" @('link','-I',$android,'--manifest','source\AndroidManifest.xml','--java',
-    $generated.FullName,'-A',$assets.FullName,'-o',"$build\unsigned.apk","$build\resources.zip")
+    $generated.FullName,'-o',"$build\unsigned.apk","$build\resources.zip")
 Invoke-Checked "$tools\aidl.exe" @('-Isource\aidl','-o', $generated.FullName, 'source\aidl\com\wrakeeb\miccontrol\IPrivacyShell.aidl')
 $sources = @(Get-ChildItem -File -Filter '*.java' -Recurse -Path 'source\java',$generated.FullName | Select-Object -ExpandProperty FullName)
 Invoke-Checked 'javac.exe' (@('-encoding','UTF-8','--release','11','-classpath',(@($android)+$libs -join ';'),'-d',$classes.FullName)+$sources)
@@ -70,8 +70,16 @@ Invoke-Checked 'java.exe' @('-ea','-classpath',"$tests;$classes;$android",'com.w
 $classFiles = @(Get-ChildItem -File -Filter '*.class' -Recurse $classes.FullName | Select-Object -ExpandProperty FullName)
 Invoke-Checked "$tools\d8.bat" (@('--min-api','30','--lib',$android,'--output',$build.FullName)+$libs+$classFiles)
 Push-Location $build.FullName
-try { Invoke-Checked 'jar.exe' @('uf','unsigned.apk','classes.dex') }
+try { Invoke-Checked 'jar.exe' @('uf','unsigned.apk','classes.dex','assets') }
 finally { Pop-Location }
+$apkEntries = [IO.Compression.ZipFile]::OpenRead("$build\unsigned.apk")
+try {
+    foreach ($asset in Get-ChildItem -LiteralPath $fonts.FullName -File) {
+        if ($null -eq $apkEntries.GetEntry("assets/fonts/$($asset.Name)")) {
+            throw "APK is missing the Android asset path for $($asset.Name)"
+        }
+    }
+} finally { $apkEntries.Dispose() }
 Invoke-Checked "$tools\zipalign.exe" @('-f','4',"$build\unsigned.apk","$build\aligned.apk")
 $key = "$work\local-install.p12"
 if (!(Test-Path -LiteralPath $key)) {

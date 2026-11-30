@@ -83,6 +83,7 @@ public final class FloatingMicService extends Service {
         windows = getSystemService(WindowManager.class);
         bubble = new Ui.Bubble(this);
         bubble.setFocusable(true);
+        Ui.pressFeedback(bubble);
         bubble.setOnClickListener(view -> {
             boolean access = mic.preferences.getBoolean(MODE, false);
             if (getSystemService(KeyguardManager.class).isKeyguardLocked() || mic.busy) return;

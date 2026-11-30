@@ -3,32 +3,85 @@ package com.wrakeeb.miccontrol;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.animation.StateListAnimator;
+import android.animation.ValueAnimator;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
+import android.view.animation.PathInterpolator;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 final class Ui {
-    static final int BG = 0xff101216, PANEL = 0xff1a1e25, RAISED = 0xff242a34, RULE = 0xff383f4c;
-    static final int INK = 0xfff3f4f6, MUTED = 0xffb8bfcb, ACCENT = 0xffb0c8f7, RED = 0xffffb7b3;
-    static final int BLUE_INK = 0xff121b2b;
+    static final int INK = 0xfff3f4f6, MUTED = 0xffb8bfcb, RED = 0xffffb7b3;
+    static final int MUTE_SURFACE = 0xff2b2228;
+    private static final PathInterpolator MOVE = new PathInterpolator(.2f, .72f, .2f, 1);
+    private static final String THEME = "appearance_palette";
 
-    enum MicActionStyle {
-        ON(ACCENT, BLUE_INK, BLUE_INK, INK),
-        OFF(0xff2b2228, RED, RED, 0xff2b2228),
-        WAITING(PANEL, INK, RAISED, INK);
+    enum Palette {
+        GLACIER("Glacier", 0xff101216, 0xff1a1e25, 0xff242a34, 0xff383f4c, 0xffb0c8f7, 0xff121b2b),
+        GRAPHITE("Graphite", 0xff0a0a0a, 0xff19191a, 0xff2a2a2a, 0xff454545, 0xffe6e3e2, 0xff202020),
+        MAUVE("Mauve", 0xff191619, 0xff241e24, 0xff322832, 0xff4d414e, 0xffd7b6c8, 0xff2a1e27),
+        AMBER("Amber", 0xff18181a, 0xff211f2a, 0xff302d3d, 0xff474a79, 0xffe7bf5d, 0xff282131);
 
-        final int surface, ink, action, actionInk;
-        MicActionStyle(int surface, int ink, int action, int actionInk) {
+        final String label;
+        final int background, surface, raised, divider, accent, onAccent;
+
+        Palette(String label, int background, int surface, int raised, int divider, int accent, int onAccent) {
+            this.label = label;
+            this.background = background;
             this.surface = surface;
-            this.ink = ink;
-            this.action = action;
-            this.actionInk = actionInk;
+            this.raised = raised;
+            this.divider = divider;
+            this.accent = accent;
+            this.onAccent = onAccent;
         }
+    }
+
+    enum MicState { CHECKING, UNMUTED, MUTED, BLOCKED }
+
+    static Palette palette(SharedPreferences prefs) {
+        String name = prefs.getString(THEME, "");
+        for (Palette option : Palette.values()) if (option.name().equals(name)) return option;
+        return Palette.GLACIER;
+    }
+
+    static void savePalette(SharedPreferences prefs, Palette palette) {
+        prefs.edit().putString(THEME, palette.name()).apply();
+    }
+
+    static void reveal(View view, float offset, float initialAlpha, int millis) {
+        view.animate().cancel();
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            view.setAlpha(1);
+            view.setTranslationY(0);
+            return;
+        }
+        view.setTranslationY(dp(view.getContext(), offset));
+        view.setAlpha(initialAlpha);
+        view.animate().translationY(0).alpha(1).setDuration(millis).setInterpolator(MOVE).start();
+    }
+
+    static void pressFeedback(View view) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return;
+        StateListAnimator presses = new StateListAnimator();
+        presses.addState(new int[]{android.R.attr.state_pressed, android.R.attr.state_enabled}, scale(view, .97f, 85));
+        presses.addState(new int[0], scale(view, 1, 170));
+        view.setStateListAnimator(presses);
+    }
+
+    private static AnimatorSet scale(View view, float factor, long duration) {
+        AnimatorSet animator = new AnimatorSet();
+        animator.playTogether(ObjectAnimator.ofFloat(view, View.SCALE_X, factor),
+                ObjectAnimator.ofFloat(view, View.SCALE_Y, factor));
+        animator.setInterpolator(MOVE);
+        animator.setDuration(duration);
+        return animator;
     }
 
     static int dp(Context context, float value) {
@@ -87,21 +140,22 @@ final class Ui {
 
         void render(MicController mic) {
             SharedPreferences prefs = mic.preferences;
+            Palette palette = palette(prefs);
             boolean access = prefs.getBoolean(FloatingMicService.MODE, false);
             boolean off = mic.blocked() || mic.muted;
             String state = access && !mic.privacyKnown() ? "Setup"
                     : mic.blocked() ? "Blocked" : !mic.muteKnown ? "Checking" : mic.muted ? "Muted" : "Unmuted";
             String action = access ? (mic.softwareBlocked() ? "allow microphone access" : "block microphone access")
                     : (mic.muted ? "unmute microphone" : "mute microphone");
-            int fore = off ? RED : ACCENT;
+            int fore = off ? RED : palette.accent;
             int opacityIndex = Math.max(0, Math.min(2, prefs.getInt(FloatingMicService.OPACITY, 2)));
             int opacity = FloatingMicService.OPACITIES[opacityIndex];
-            int background = (Math.round(255 * opacity / 100f) << 24) | (PANEL & 0xffffff);
+            int background = (Math.round(255 * opacity / 100f) << 24) | (palette.surface & 0xffffff);
             Context context = getContext();
             setMinimumWidth(dp(context, width(prefs)));
             setMinimumHeight(dp(context, height(prefs)));
             setBackground(touch(context, background, 14, fore));
-            icon.style(off, fore, PANEL);
+            icon.style(off, fore, palette.surface);
             label.setText(state);
             label.setVisibility(prefs.getBoolean(FloatingMicService.LABEL, false) ? VISIBLE : GONE);
             setContentDescription("Mic Control floating button, " + state + ", " + action);
@@ -112,7 +166,9 @@ final class Ui {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private boolean slashed;
         private int ink = INK;
-        private int ground = PANEL;
+        private int ground = Palette.GLACIER.surface;
+        private float slash;
+        private ValueAnimator slashMotion;
 
         MicIcon(Context context) {
             super(context);
@@ -121,10 +177,34 @@ final class Ui {
 
         void style(boolean off, int foreground, int background) {
             if (slashed == off && ink == foreground && ground == background) return;
+            boolean stateChanged = slashed != off;
             slashed = off;
             ink = foreground;
             ground = background;
+            if (stateChanged) updateSlash(off ? 1f : 0f);
             invalidate();
+        }
+
+        private void updateSlash(float end) {
+            if (slashMotion != null) slashMotion.cancel();
+            if (!isAttachedToWindow() || !isShown() || !ValueAnimator.areAnimatorsEnabled()) {
+                slash = end;
+                return;
+            }
+            slashMotion = ValueAnimator.ofFloat(slash, end);
+            slashMotion.setDuration(240);
+            slashMotion.setInterpolator(MOVE);
+            slashMotion.addUpdateListener(frame -> {
+                slash = (float) frame.getAnimatedValue();
+                invalidate();
+            });
+            slashMotion.start();
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            if (slashMotion != null) slashMotion.cancel();
+            slash = slashed ? 1f : 0f;
+            super.onDetachedFromWindow();
         }
 
         @Override protected void onDraw(Canvas canvas) {
@@ -141,13 +221,14 @@ final class Ui {
             canvas.drawArc(5.8f, 6.4f, 18.2f, 17.5f, 0, 180, false, paint);
             canvas.drawLine(12, 17.6f, 12, 21, paint);
             canvas.drawLine(9.5f, 21, 14.5f, 21, paint);
-            if (slashed) {
+            if (slash > 0) {
+                float end = 4.2f + 15.6f * slash;
                 paint.setColor(ground);
                 paint.setStrokeWidth(3.7f);
-                canvas.drawLine(4.2f, 4.2f, 19.8f, 19.8f, paint);
+                canvas.drawLine(4.2f, 4.2f, end, end, paint);
                 paint.setColor(ink);
                 paint.setStrokeWidth(1.55f);
-                canvas.drawLine(4.2f, 4.2f, 19.8f, 19.8f, paint);
+                canvas.drawLine(4.2f, 4.2f, end, end, paint);
             }
             canvas.restore();
         }

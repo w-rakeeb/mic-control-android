@@ -20,9 +20,7 @@ public final class FloatingMicService extends Service {
     private MicController mic;
     private WindowManager windows;
     private WindowManager.LayoutParams layout;
-    private LinearLayout bubble;
-    private Ui.MicIcon icon;
-    private TextView label;
+    private Ui.Bubble bubble;
     private final Runnable observer = this::render;
     private final SharedPreferences.OnSharedPreferenceChangeListener options = (p, key) -> configure();
     private final BroadcastReceiver screen = new BroadcastReceiver() {
@@ -83,18 +81,8 @@ public final class FloatingMicService extends Service {
 
     private void attach() {
         windows = getSystemService(WindowManager.class);
-        bubble = new LinearLayout(this);
-        bubble.setGravity(Gravity.CENTER);
+        bubble = new Ui.Bubble(this);
         bubble.setFocusable(true);
-        icon = new Ui.MicIcon(this);
-        bubble.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        label = new TextView(this);
-        label.setTextSize(12);
-        label.setTextColor(Ui.INK);
-        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        label.setPadding(dp(7), 0, 0, 0);
-        label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        bubble.addView(label);
         bubble.setOnClickListener(view -> {
             boolean access = mic.preferences.getBoolean(MODE, false);
             if (getSystemService(KeyguardManager.class).isKeyguardLocked() || mic.busy) return;
@@ -130,11 +118,8 @@ public final class FloatingMicService extends Service {
     private void configure() {
         if (bubble == null || layout == null) return;
         SharedPreferences prefs = mic.preferences;
-        int size = SIZES[prefs.getInt(SIZE, 1)];
-        boolean named = prefs.getBoolean(LABEL, false);
-        layout.height = dp(size);
-        layout.width = dp(named ? size + 63 : size);
-        label.setVisibility(named ? View.VISIBLE : View.GONE);
+        layout.height = dp(Ui.Bubble.height(prefs));
+        layout.width = dp(Ui.Bubble.width(prefs));
         Rect travel = travel();
         layout.x = travel.left + Math.round(travel.width() * prefs.getFloat(X, 1f));
         layout.y = travel.top + Math.round(travel.height() * prefs.getFloat(Y, .68f));
@@ -197,19 +182,7 @@ public final class FloatingMicService extends Service {
 
     private void render() {
         if (bubble == null) return;
-        boolean off = mic.blocked() || mic.muted;
-        boolean access = mic.preferences.getBoolean(MODE, false);
-        String state = access && !mic.privacyKnown() ? "Setup"
-                : mic.blocked() ? "Blocked" : mic.muted ? "Muted" : "Unmuted";
-        String action = access ? (mic.softwareBlocked() ? "allow microphone access" : "block microphone access")
-                : (mic.muted ? "unmute microphone" : "mute microphone");
-        int fore = off ? Ui.RED : Ui.ACCENT;
-        int opacity = OPACITIES[mic.preferences.getInt(OPACITY, 2)];
-        int background = (Math.round(255 * opacity / 100f) << 24) | (Ui.PANEL & 0xffffff);
-        bubble.setBackground(Ui.touch(this, background, 28, fore));
-        icon.style(off, fore, Ui.PANEL);
-        label.setText(state);
-        bubble.setContentDescription("Mic Control floating button, " + state + ", " + action);
+        bubble.render(mic);
         visibleWhenUnlocked();
     }
 

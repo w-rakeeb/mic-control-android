@@ -15,6 +15,22 @@ for (const [android, svg] of [['pathData','d'], ['fillColor','fill'], ['strokeCo
   const expected = values(launcher,'android:'+android).map(value => value === '#00000000' ? 'none' : value);
   assert.deepEqual(values(logo,svg),expected,'Web icon differs from launcher '+android);
 }
+for (const [file, width, height] of [
+  ['../showcase/mic-control.png',5120,2680], ['../showcase/mic.png',1536,1536],
+  ['images/cover.png',4800,2520], ['images/share.png',2400,1260],
+  ['images/options-art.png',4800,3600], ['images/shortcuts.png',4800,2200],
+  ['assets/mic-192.png',192,192], ['assets/mic-48.png',48,48]
+]) {
+  const png = fs.readFileSync(path.join(root,file));
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)], [width,height], file);
+  if (width === height) {
+    const {data} = PNG.sync.read(png);
+    const pixel = (x,y) => data.readUInt32BE(4 * (width * y + x));
+    assert.equal(pixel(0,0) & 255,0,'Transparent corners');
+    assert.equal(pixel(width/8,height/2),0x212429ff,'Graphite tile');
+    assert.equal(pixel(width/2,height/3),0xeeeff2ff,'Launcher microphone');
+  }
+}
 const release = 'https://github.com/w-rakeeb/mic-control-android/releases/';
 const qr = PNG.sync.read(fs.readFileSync(path.join(root,'assets/download-qr.png')));
 assert.equal(jsQR(qr.data,qr.width,qr.height).data, release+'tag/v1.7.2');
@@ -55,11 +71,23 @@ async function check() {
         const active = page.locator('.gallery a img:visible');
         assert.equal(await active.getAttribute('src'),await option.getAttribute('href'));
         await active.evaluate(i=>i.decode());
+        assert.deepEqual(await active.evaluate(i=>[i.naturalWidth,i.naturalHeight]), [1272,2772]);
+        const source = await active.evaluate(i=>i.src);
+        assert.deepEqual(await page.locator('#viewer a').evaluateAll(links=>links.map(a=>a.href)),[source,source]);
       }
       const gallery = await page.locator('.gallery').boundingBox();
       await page.locator('.gallery').click({position:{x:gallery.width*.895,y:gallery.height*.46}});
       await page.locator('.gallery a').click();
       assert.ok(await page.locator('#viewer').isVisible());
+      const full = page.locator('#viewer .full-size');
+      assert.ok(await full.isVisible());
+      if (width === 1440) {
+        const [original] = await Promise.all([page.waitForEvent('popup'), full.click()]);
+        await original.waitForLoadState('load');
+        assert.ok(original.url().endsWith('/screenshots/home.png'));
+        await original.close();
+        await page.bringToFront();
+      }
       await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('#viewer span').textContent(),'Floating button');
       await page.locator('[data-move="-1"]').click();
@@ -78,7 +106,7 @@ async function check() {
       await page.close();
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS QR, downloads, navigation, controls, gallery, dialogs, FAQ and overflow');
+    console.log('PASS high-resolution artwork, launcher colors, full-size previews, QR, downloads, navigation, controls, gallery, dialogs, FAQ and overflow');
   } finally { await browser.close() }
 }
 check().catch(e=>{console.error(e);process.exitCode=1});

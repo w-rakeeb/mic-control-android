@@ -59,6 +59,7 @@ function select(index) {
   const image = images[current];
   one('.gallery a.device').href = image.src;
   one('#viewer img').src = image.src;
+  one('#viewer .original').href = one('#viewer .full-size').href = image.src;
   one('#viewer img').alt = image.alt;
   one('#viewer span').textContent = choices[current].querySelector('strong').textContent;
 }

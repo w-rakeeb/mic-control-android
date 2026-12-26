@@ -22,6 +22,7 @@ img{display:block;height:auto}
 header,nav,.brand,.repo,.actions,.spec,.action,.scan,footer .wrap{display:flex;align-items:center}
 header{position:relative;z-index:3;height:96px;justify-content:space-between}
 header,footer{font-weight:500;font-size:16px}
+:where(header,footer) .brand img{width:40px;height:auto}
 .brand{gap:12px;font-size:23px;font-weight:650;letter-spacing:-.045em}
 .repo{gap:9px;min-height:44px}
 .repo .symbol{width:16px;height:16px}
@@ -50,7 +51,7 @@ h3{font-size:clamp(26px,2.2vw,36px);letter-spacing:-.035em}
 .device{aspect-ratio:460/960;position:relative;display:block;flex:none;background:url("frame.svg") center/100% 100% no-repeat;isolation:isolate}
 .device img{position:absolute;top:1.875%;left:3.91304%;width:92.17392%;height:96.25%;border-radius:12.7%/5.83%;background:#0a0a0a}
 .device:after{content:"";position:absolute;top:3.73%;left:48.2%;width:3.6%;aspect-ratio:1;background:#010204;border-radius:50%}
-.stage .device{width:clamp(265px,min(24.6vw,36vh),410px);transform:perspective(1650px) rotateZ(9deg) rotateY(-18deg) rotateX(6deg)}
+.stage .device{width:clamp(265px,min(24.6vw,36vh),410px);transform:rotate(8deg)}
 .console,.setup{background:var(--blue);color:#111c30}
 .console .wrap,.screens,.setup .wrap,.faq{padding-block:clamp(88px,9vw,150px)}
 .console .wrap,.setup .wrap,.faq{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}
@@ -128,7 +129,9 @@ body:has(dialog[open]){overflow:hidden}
 dialog form button{position:absolute;right:10px;top:10px}
 dialog p{margin-top:20px}
 #viewer{background:transparent;max-height:none;max-width:none;width:100%;padding:0}
-#viewer img{max-width:90vw;max-height:calc(100dvh - 100px);margin:auto;border-radius:16px}
+#viewer .original{display:block;width:fit-content;margin:auto;cursor:zoom-in}
+#viewer img{max-width:90vw;max-height:calc(100dvh - 140px);margin:auto;border-radius:16px}
+#viewer .full-size{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font-size:16px;text-decoration:underline;text-underline-offset:4px}
 #viewer div{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:15px}
 #viewer span{min-width:150px}
 #viewer button{background:#273142;font-size:24px}
@@ -182,7 +185,7 @@ dialog p{margin-top:20px}
  .intro .action{width:100%}.intro p{max-width:26em;margin-block:24px 28px}
  .spec{margin-top:16px}
  .stage{margin-top:42px}
- .stage .device{width:min(58vw,284px);transform:perspective(1250px) rotateZ(8deg) rotateY(-16deg) rotateX(5deg)}
+ .stage .device{width:min(58vw,284px);transform:rotate(7deg)}
  .signal{width:190%;left:-45%}
  .actions{gap:10px}
  .scan{display:none}.action,.scan{padding-inline:16px;gap:8px;min-height:54px;border-radius:14px}

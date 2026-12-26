@@ -4,12 +4,13 @@ const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
+const {density, exportArtwork, showcase} = require('./render.cjs');
 async function draw() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
   });
   try {
-    const page = await browser.newPage({viewport: {width:1280, height:670}, deviceScaleFactor:2, reducedMotion:'reduce'});
+    const page = await browser.newPage({viewport: {width:1280, height:670}, deviceScaleFactor:density, reducedMotion:'reduce'});
     await page.goto(pathToFileURL(path.join(root,'docs/index.html')).href);
     await page.addStyleTag({content:`
       body{background:#f4f8ff;color:#101c33;position:relative;width:1280px;height:670px;overflow:hidden}
@@ -20,7 +21,8 @@ async function draw() {
       .word img{width:50px}
       .heading{margin:94px 0 48px;font-size:83px;line-height:.99;font-weight:680;letter-spacing:-.058em}
       .sub{font-size:32px;letter-spacing:-.035em;line-height:1.24;font-weight:460}
-      .handset{width:277px;position:absolute;filter:drop-shadow(1px 4px 4px #081c4345) drop-shadow(6px 22px 17px #132a5138)}
+      .handset{width:277px;position:absolute}
+      .handset:before{content:"";position:absolute;inset:1% 2%;border-radius:15%/7%;z-index:-1;box-shadow:1px 4px 4px #081c4345,6px 22px 17px #132a5138}
       .back{top:60px;right:65px;width:263px;transform:rotate(6deg)}
       .front{top:43px;left:619px;transform:rotate(-6deg)}
     `});
@@ -48,7 +50,7 @@ async function draw() {
       await document.fonts.ready;
       await Promise.all(Array.from(document.images, image=>image.decode()));
     });
-    await page.screenshot({path:path.join(root,'showcase','mic-control.png')});
+    await exportArtwork(page, 'mic-control', page.viewportSize(), showcase);
     if (process.env.PREVIEW_PATH) {
       await page.screenshot({path:process.env.PREVIEW_PATH,scale:'css'});
     }

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://mic-control-android.vercel.app/"><img src="docs/assets/mic.svg" width="76" height="76" alt="Mic Control"></a>
+  <a href="https://mic-control-android.vercel.app/"><img src="showcase/mic.png" width="96" height="96" alt="Mic Control"></a>
 </p>
 <h1 align="center">Mic Control</h1>
 <p align="center"><strong>Mute your Android microphone without leaving the call.</strong></p>
@@ -23,7 +23,7 @@
   <a href="SUPPORT.md">Support</a>
 </p>
 
-[![Mic Control on two Android phones showing Quick mute and the floating button editor](showcase/mic-control.png)](https://mic-control-android.vercel.app/)
+[![Mic Control on two Android phones showing Quick mute and the floating button editor](showcase/mic-control.png)](https://raw.githubusercontent.com/w-rakeeb/mic-control-android/main/showcase/mic-control.png)
 
 ## Get started
 
@@ -47,7 +47,7 @@ Quick mute and push to talk work without Shizuku. The app requests neither audio
 
 ## Keep the controls within reach
 
-[![The floating microphone and five labeled shortcuts available with advanced controls](docs/images/shortcuts.png)](https://mic-control-android.vercel.app/#controls)
+[![The floating microphone and five labeled shortcuts available with advanced controls](docs/images/shortcuts.png)](https://raw.githubusercontent.com/w-rakeeb/mic-control-android/main/docs/images/shortcuts.png)
 
 Turn on **Customize → Hold for floating menu**. In Push to talk mode, use the three dots to open the same menu.
 
@@ -59,15 +59,15 @@ Turn on **Customize → Hold for floating menu**. In Push to talk mode, use the 
 
 ## Make it yours
 
-[![Floating button options, Touch Lock settings and the theme picker on three Android devices](docs/images/options-art.png)](https://mic-control-android.vercel.app/#screens)
+[![Floating button options, Touch Lock settings and the theme picker on three Android devices](docs/images/options-art.png)](https://raw.githubusercontent.com/w-rakeeb/mic-control-android/main/docs/images/options-art.png)
 
 Choose between two mic icons, add a label, and adjust the button size, opacity and color. Pick from ten app themes, including six with their own typefaces.
 
 <p align="center">
-  <a href="docs/screenshots/home.png">Microphone</a> ·
-  <a href="docs/screenshots/custom.png">Floating button</a> ·
-  <a href="docs/screenshots/settings.png">Settings</a> ·
-  <a href="docs/screenshots/themes.png">Themes</a>
+  <a href="https://mic-control-android.vercel.app/screenshots/home.png">Microphone</a> ·
+  <a href="https://mic-control-android.vercel.app/screenshots/custom.png">Floating button</a> ·
+  <a href="https://mic-control-android.vercel.app/screenshots/settings.png">Settings</a> ·
+  <a href="https://mic-control-android.vercel.app/screenshots/themes.png">Themes</a>
 </p>
 
 ## Project and community

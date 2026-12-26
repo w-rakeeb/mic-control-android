@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright-core');
 const QR = require('qrcode');
+const {density, exportArtwork, exportIcon} = require('./render.cjs');
 const docs = path.resolve(__dirname,'../docs');
 const write = (name, data) => fs.writeFileSync(path.join(docs, name),data);
 // Reuse the Android launcher's exact path geometry, paint and viewport on the web.
@@ -43,7 +44,7 @@ const device = (key,style) => '<div class="device" style="'+style+'"><img src="s
 const mark = '<div class="brand"><img width="44" src="assets/mic.svg">Mic Control</div>';
 const wave = '<img class="wave" src="assets/wave.svg">';
 const intro = mark+'<h1>Mute without<br>leaving the call.</h1><div class="caption">Floating mic controls for Android 12+</div>';
-const launch = wave+'<div class="copy">'+intro+'</div>'+device('home','right:124px;top:43px;width:264px;transform:perspective(1400px) rotate(-0.1deg) rotateY(-17deg) rotateZ(9deg)');
+const launch = wave+'<div class="copy">'+intro+'</div>'+device('home','right:124px;top:43px;width:264px;transform:rotate(8deg)');
 const feature = (title,body,key) => '<article><h2>'+title+'</h2><p>'+body+'</p>'+device(key,'width:323px;top:192px;left:38.5px')+'</article>';
 const trio = feature('Floating button','Tap to mute or hold to talk.','custom')+feature('Touch Lock','Choose how to unlock.','settings')+feature('Ten themes','Pair type with color.','themes');
 const dial = actions.map((key,i) => {
@@ -55,10 +56,11 @@ const dial = actions.map((key,i) => {
 }).join('');
 const shortcuts = '<div class="copy"><h2>One hold.<br>Five shortcuts.</h2><p>Keep the controls you use most<br>over the app you’re already in.</p></div>'+dial;
 async function render() {
+  await exportIcon();
   await QR.toFile(path.join(docs,'assets/download-qr.png'),'https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.7.2',{width:512,margin:4,errorCorrectionLevel:'M',color:{dark:'#0a0d13'}});
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'});
   try {
-    const page = await browser.newPage({viewport:{width:1200,height:900},deviceScaleFactor:2,reducedMotion:'reduce'});
+    const page = await browser.newPage({viewport:{width:1200,height:900},deviceScaleFactor:density,reducedMotion:'reduce'});
     await page.goto(pathToFileURL(path.join(docs,'index.html')).href);
     await page.addStyleTag({content:`
       body{margin:0;width:1200px;position:relative;overflow:hidden}
@@ -67,7 +69,8 @@ async function render() {
       .brand{font-size:32px;gap:15px}
       h1{font-size:86px;margin:58px 0 38px;letter-spacing:-.065em}
       .caption{font-size:29px;color:#b0c8f7;letter-spacing:-.025em}
-      .device{position:absolute;filter:drop-shadow(8px 21px 25px #03040755)}
+      .device{position:absolute}
+      .device:before{content:"";position:absolute;inset:1% 2%;border-radius:15%/7%;z-index:-1;box-shadow:8px 21px 25px #03040755}
       .cover .device{top:36px!important}
       .options-art{display:flex}
       article{position:relative;width:400px;text-align:center;padding-top:55px;background:#b0c8f7;color:#111c30;height:900px}
@@ -92,8 +95,7 @@ async function render() {
         await Promise.all([...document.images].map(i=>i.decode()));
       },{html,name});
       const clip={x:0,y:0,width:1200,height};
-      await page.screenshot({path:path.join(docs,'images',name+'.png'),clip});
-      if(name==='cover') await page.screenshot({path:path.join(docs,'images/share.png'),scale:'css',clip});
+      await exportArtwork(page, name, clip);
     }
   } finally {await browser.close()}
 }

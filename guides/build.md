@@ -26,7 +26,7 @@ Try Quick mute on a test call and check what the other participant hears. Verify
 
 ## Website and README artwork
 
-The site serves [docs](../docs) directly. With Node.js and Chrome installed, run these commands from the repository root. Set `CHROME_PATH` if Chrome is outside the standard Windows location.
+The site serves [docs](../docs) directly. With Node.js 20.9 or later and Chrome installed, run these commands from the repository root. Set `CHROME_PATH` if Chrome is outside the standard Windows location.
 
 ```powershell
 npm --prefix web ci
@@ -34,6 +34,6 @@ npm --prefix web run art
 npm --prefix web test
 ```
 
-The artwork scripts use the real Android screenshots under [docs/screenshots](../docs/screenshots) to generate the site artwork, release QR code and [GitHub banner](../showcase/mic-control.png). Browser tests cover the gallery, keyboard navigation, dialogs, QR destination and download links at six widths.
+The artwork scripts use the real Android screenshots under [docs/screenshots](../docs/screenshots) to generate the site artwork, release QR code and [GitHub banner](../showcase/mic-control.png). The renderer draws at 6× and exports at 4×, with a 2× social preview. It generates the PNG icons from the [launcher SVG](../docs/assets/mic.svg). Browser tests cover full-resolution previews, the gallery, keyboard navigation, dialogs, QR destination and download links at six widths.
 
 [Contributing](../CONTRIBUTING.md) · [Back to Mic Control](../README.md)

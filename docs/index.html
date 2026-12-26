@@ -6,15 +6,17 @@
   <title>Mic Control for Android · Floating mute and push to talk</title>
   <meta name="description" content="Mute your Android microphone without leaving a call. Explore the floating menu, push to talk, Touch Lock and optional Shizuku controls. Download the signed APK for Android 12+.">
   <meta name="theme-color" content="#0a0d13">
-  <link rel="icon" href="assets/mic.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/mic-48.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/mic.svg">
+  <link rel="apple-touch-icon" href="assets/mic-192.png">
   <link rel="canonical" href="https://mic-control-android.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mic Control for Android">
   <meta property="og:description" content="A floating mute button, push to talk and optional mic privacy controls for Android 12+.">
   <meta property="og:url" content="https://mic-control-android.vercel.app/">
   <meta property="og:image" content="https://mic-control-android.vercel.app/images/share.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Mic Control showing its Android microphone controls on a graphite phone">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/Geist-Variable.ttf" as="font" type="font/ttf" crossorigin>
@@ -144,8 +146,9 @@
   </dialog>
   <dialog id="viewer" aria-label="Screenshot viewer">
     <form method="dialog"><button aria-label="Close"><svg class="symbol" aria-hidden="true"><use href="#close"/></svg></button></form>
-    <img src="screenshots/home.png" alt="Main microphone controls">
+    <a class="original" href="screenshots/home.png" target="_blank" rel="noopener" aria-label="Open full-resolution screenshot in a new tab"><img src="screenshots/home.png" alt="Main microphone controls"></a>
     <div><button data-move="-1" aria-label="Previous screenshot">←</button><span aria-live="polite">Microphone</span><button data-move="1" aria-label="Next screenshot">→</button></div>
+    <a class="full-size" href="screenshots/home.png" target="_blank" rel="noopener">Full resolution ↗</a>
   </dialog>
 </body>
 </html>

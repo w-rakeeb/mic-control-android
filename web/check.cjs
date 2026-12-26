@@ -7,6 +7,14 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 
 const root = path.resolve(__dirname, '../docs');
+// A web-only recolor or reshaped logo should fail the showcase checks.
+const launcher = fs.readFileSync(path.resolve(root,'../source/res/drawable/ic_app.xml'),'utf8');
+const logo = fs.readFileSync(path.join(root,'assets/mic.svg'),'utf8');
+for (const [android, svg] of [['pathData','d'], ['fillColor','fill'], ['strokeColor','stroke'], ['strokeWidth','stroke-width'], ['strokeLineCap','stroke-linecap']]) {
+  const values = (text, key) => Array.from(text.matchAll(new RegExp('\\s'+key+'="([^"]+)"','g')), m=>m[1]);
+  const expected = values(launcher,'android:'+android).map(value => value === '#00000000' ? 'none' : value);
+  assert.deepEqual(values(logo,svg),expected,'Web icon differs from launcher '+android);
+}
 const release = 'https://github.com/w-rakeeb/mic-control-android/releases/';
 const qr = PNG.sync.read(fs.readFileSync(path.join(root,'assets/download-qr.png')));
 assert.equal(jsQR(qr.data,qr.width,qr.height).data, release+'tag/v1.7.2');

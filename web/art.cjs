@@ -6,6 +6,18 @@ const {chromium} = require('playwright-core');
 const QR = require('qrcode');
 const docs = path.resolve(__dirname,'../docs');
 const write = (name, data) => fs.writeFileSync(path.join(docs, name),data);
+// Reuse the Android launcher's exact path geometry, paint and viewport on the web.
+const icon = fs.readFileSync(path.resolve(__dirname,'../source/res/drawable/ic_app.xml'),'utf8');
+const attr = (xml, name) => xml.match(new RegExp('android:'+name+'="([^"]+)"'))?.[1];
+const layers = Array.from(icon.matchAll(/<path\s[^>]+>/g), ([xml]) => {
+  const fill = attr(xml,'fillColor');
+  const stroke = attr(xml,'strokeColor');
+  const paint = stroke ? ' stroke="'+stroke+'" stroke-width="'+attr(xml,'strokeWidth')+'" stroke-linecap="'+attr(xml,'strokeLineCap')+'"' : '';
+  return '  <path fill="'+(fill === '#00000000' ? 'none' : fill)+'"'+paint+' d="'+attr(xml,'pathData')+'"/>';
+});
+const viewBox = '0 0 '+attr(icon,'viewportWidth')+' '+attr(icon,'viewportHeight');
+write('assets/mic.svg', ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+viewBox+'">', ...layers, '</svg>', ''].join('\n'));
+
 const actions = ['mic','mic_block','lock','touch','hide','exit'];
 for(const key of actions) {
   const xml = fs.readFileSync(path.resolve(__dirname,'../source/res/drawable/menu_'+key+'.xml'),'utf8');

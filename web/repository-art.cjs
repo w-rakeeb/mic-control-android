@@ -17,7 +17,7 @@ async function draw() {
       .trace{position:absolute;inset:0;width:100%;height:100%}
       .copy{position:absolute;left:74px;top:67px}
       .word{display:flex;align-items:center;gap:14px;font-size:36px;line-height:1;font-weight:690;letter-spacing:-.052em}
-      .word img{width:50px;border-radius:14px}
+      .word img{width:50px}
       .heading{margin:94px 0 48px;font-size:83px;line-height:.99;font-weight:680;letter-spacing:-.058em}
       .sub{font-size:32px;letter-spacing:-.035em;line-height:1.24;font-weight:460}
       .handset{width:277px;position:absolute;filter:drop-shadow(1px 4px 4px #081c4345) drop-shadow(6px 22px 17px #132a5138)}

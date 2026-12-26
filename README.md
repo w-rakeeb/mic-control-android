@@ -4,11 +4,11 @@
 <h1 align="center">Mic Control</h1>
 <p align="center"><strong>Mute your Android microphone without leaving the call.</strong></p>
 <p align="center">
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/w-rakeeb/mic-control-android?label=release&amp;color=9fc4ff&amp;labelColor=29374b"></a>
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases"><img alt="Total release asset downloads" src="https://img.shields.io/github/downloads/w-rakeeb/mic-control-android/total?color=85e0c8&amp;labelColor=29374b"></a>
-  <img alt="Android 12 or later" src="https://img.shields.io/badge/Android-12%2B-ffc391?labelColor=29374b">
-  <a href="guides/controls.md#advanced-controls"><img alt="Shizuku is optional" src="https://img.shields.io/badge/Shizuku-optional-cab8ff?labelColor=29374b"></a>
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><img alt="APK size 834 KiB" src="https://img.shields.io/badge/APK-834%20KiB-ffb6cd?labelColor=29374b"></a>
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/w-rakeeb/mic-control-android"></a>
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases"><img alt="Total release asset downloads" src="https://img.shields.io/github/downloads/w-rakeeb/mic-control-android/total"></a>
+  <img alt="Android 12 or later" src="https://img.shields.io/static/v1?label=Android&amp;message=12%2B">
+  <a href="guides/controls.md#advanced-controls"><img alt="Shizuku is optional" src="https://img.shields.io/static/v1?label=Shizuku&amp;message=optional"></a>
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><img alt="APK size 834 KiB" src="https://img.shields.io/static/v1?label=APK&amp;message=834%20KiB"></a>
 </p>
 <p align="center">
   <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><strong>Download&nbsp;APK</strong></a> ·

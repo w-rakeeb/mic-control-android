@@ -11,14 +11,14 @@
   <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><img alt="APK size 834 KiB" src="https://img.shields.io/badge/APK-834%20KiB-ffb6cd?labelColor=29374b"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><strong>Download Mic Control 1.7.2</strong></a> &nbsp; · &nbsp;
-  <a href="https://mic-control-android.vercel.app/#controls">Try the floating menu</a> &nbsp; · &nbsp;
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.7.2">Release notes</a>
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><strong>Download&nbsp;APK</strong></a> ·
+  <a href="https://mic-control-android.vercel.app/#controls">Live&nbsp;tour</a> ·
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.7.2">Release&nbsp;notes</a>
 </p>
 <p align="center">
   <a href="guides/controls.md">User guide</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
-  <a href="guides/build.md">Build the app</a> ·
+  <a href="guides/build.md">Build&nbsp;the&nbsp;app</a> ·
   <a href="https://github.com/w-rakeeb/mic-control-android/discussions">Discussions</a> ·
   <a href="SUPPORT.md">Support</a>
 </p>

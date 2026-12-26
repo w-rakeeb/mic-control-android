@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 528" role="img" aria-labelledby="title desc">
+<title id="title">Mic Control floating menu blueprint</title><desc id="desc">Graphite example at one blueprint unit per Android dp. One full-width action grid and measurements for spacing, typography and anchoring.</desc>
+<rect width="760" height="528" fill="#11151c"/>
+<g font-family="Arial, sans-serif">
+<text x="40" y="41" font-size="23" font-weight="700" fill="#f3f4f6">Floating menu blueprint</text>
+<text x="720" y="40" text-anchor="end" font-size="13" fill="#a4b4c9">Graphite example · 1 unit = 1 dp</text>
+<rect x="88" y="85" width="216" height="352" rx="16" fill="#19191a" stroke="#454545"/>
+<path d="M108 128.5h176" stroke="#454545"/>
+<path d="M108 328.5h176" stroke="#454545"/>
+<path d="M10 14a2.5 2.5 0 0 0 2.5-2.5v-5a2.5 2.5 0 0 0-5 0v5A2.5 2.5 0 0 0 10 14 M5 11.5a5 5 0 0 0 10 0 M10 16.5v2 M7.5 18.5h5" transform="translate(108 99)" fill="none" stroke="#b8bfcb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="115" font-weight="700" font-size="16" fill="#f3f4f6">Mic Control</text>
+<rect x="96" y="133" width="200" height="48" rx="8" fill="#2a2a2a"/>
+<path d="M10 14a2.5 2.5 0 0 0 2.5-2.5v-5a2.5 2.5 0 0 0-5 0v5A2.5 2.5 0 0 0 10 14 M5 11.5a5 5 0 0 0 10 0 M10 16.5v2 M7.5 18.5h5" transform="translate(108 147)" fill="none" stroke="#b8bfcb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="162" font-size="15" fill="#f3f4f6">Block mic access</text>
+
+<path d="M6 9V7a4 4 0 0 1 8 0v2 M5 9h10v8H5z M10 12v2" transform="translate(108 195)" fill="none" stroke="#b8bfcb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="210" font-size="15" fill="#f3f4f6">Enable Hard Lock</text>
+
+<path d="M5 3h10v15H5z M8 9l4 4 M12 9l-4 4" transform="translate(108 243)" fill="none" stroke="#b8bfcb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="258" font-size="15" fill="#f3f4f6">Lock touches</text>
+
+<path d="M4 6h12 M4 10h12 M4 14h12 M7 4v4 M13 8v4 M9 12v4" transform="translate(108 291)" fill="none" stroke="#b8bfcb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="306" font-size="15" fill="#f3f4f6">Settings</text>
+
+<path d="M3 5h14v10H3z M7 10h6" transform="translate(108 347)" fill="none" stroke="#b8bfcb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="362" font-size="15" fill="#f3f4f6">Hide card</text>
+
+<path d="M9 4H5v12h4 M9 10h8 M14 7l3 3-3 3" transform="translate(108 395)" fill="none" stroke="#ffb7b3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="410" font-size="15" fill="#ffb7b3">Exit</text>
+<g fill="none" stroke="#8daaca" stroke-width="1" opacity=".9">
+<path d="M88 72V65m0 4h216m0-4v7 M63 85h-7m4 0v352m-4 0h7"/>
+<path d="M108 440v14m28-14v14" stroke-dasharray="2 3"/>
+<path d="M308 133h12m-5 0v48m-7 0h12 M308 325h12m-5 0v8m-7 0h12"/>
+</g>
+<g fill="#b9d1ec" font-size="12">
+<text x="196" y="64" text-anchor="middle">216 dp</text>
+<text x="45" y="261" text-anchor="middle" transform="rotate(-90 45 261)">352 dp advanced · 304 dp standard</text>
+<text x="325" y="160">48 dp</text><text x="325" y="333">8 dp</text>
+<text x="108" y="471" text-anchor="middle">x 20</text><text x="145" y="471">x 48</text>
+</g>
+<g fill="#f3f4f6" font-size="15">
+<text x="422" y="95" font-weight="700">Shared with the app</text>
+<text x="422" y="124">Theme surface, divider, text and alert colors</text>
+<text x="422" y="149">16 dp panel radius · 8 dp action radius</text>
+<text x="422" y="174">1 dp outline · 8 dp outer padding</text>
+<text x="422" y="213" font-weight="700">One control grid</text>
+<text x="422" y="242">32 dp header · 16 sp title</text>
+<text x="422" y="267">48 dp minimum rows · 15 sp labels</text>
+<text x="422" y="292">20 dp glyph · 8 dp glyph-to-label gap</text>
+<text x="422" y="317">1 dp separators inside 8 dp bands</text>
+<text x="422" y="356" font-weight="700">Placement</text>
+<text x="422" y="385">Align to the floater’s nearest screen edge.</text>
+<text x="422" y="410">Leave 8 dp between the floater and the menu.</text>
+<text x="422" y="435">Place above or below within the safe area.</text>
+<text x="422" y="460">Allow text to wrap and the menu to scroll.</text>
+</g></g></svg>

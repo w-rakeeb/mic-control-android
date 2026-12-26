@@ -1,0 +1,5 @@
+<resources>
+    <string name="touch_lock_service">Mic Control Touch Lock</string>
+    <string name="touch_lock_summary">Blocks accidental touches only when you turn on Touch Lock.</string>
+    <string name="touch_lock_description">Shows a full-screen shield when you choose Lock touches. It does not inspect screen content. Touch Lock resumes after you unlock the phone. Use your chosen unlock gesture to end it.</string>
+</resources>

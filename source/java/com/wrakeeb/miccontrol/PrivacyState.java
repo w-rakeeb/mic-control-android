@@ -46,4 +46,5 @@ final class PrivacyState {
 
     static boolean blocked(int state) { return state > 0; }
     static boolean softwareBlocked(int state) { return state >= 0 && (state & SOFTWARE) != 0; }
+    static boolean hardBlocked(int state) { return softwareBlocked(state) && (state & EXCEPTIONS) == 0; }
 }

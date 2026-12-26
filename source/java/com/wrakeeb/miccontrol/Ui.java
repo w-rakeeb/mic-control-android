@@ -16,6 +16,7 @@ import android.text.TextUtils;
 import android.util.SparseArray;
 import android.view.Gravity;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.animation.PathInterpolator;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -190,25 +191,121 @@ final class Ui {
                 new int[]{disabledInk, ink}));
     }
 
+    // Native interpretation of Bencho’s Liquid Toggle, with no frame work while at rest.
+    static final class LiquidToggle extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float position, stretch;
+        private Boolean checked;
+        private int track, thumb, active;
+        private ValueAnimator motion;
+
+        LiquidToggle(Context context) {
+            super(context);
+        }
+
+        void show(boolean on, int track, int active, int thumb) {
+            this.track = track;
+            this.active = active;
+            this.thumb = thumb;
+            if (checked == null || checked != on) {
+                if (motion != null) motion.cancel();
+                if (checked != null && isShown() && ValueAnimator.areAnimatorsEnabled()) {
+                    motion = ValueAnimator.ofFloat(position, on ? 1f : 0f);
+                    motion.setDuration(270);
+                    motion.setInterpolator(MOVE);
+                    motion.addUpdateListener(a -> {
+                        position = (float) a.getAnimatedValue();
+                        stretch = (float) Math.sin(Math.PI * a.getAnimatedFraction());
+                        invalidate();
+                    });
+                    motion.start();
+                } else {
+                    stretch = 0;
+                    position = on ? 1 : 0;
+                }
+                checked = on;
+            }
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            float height = Math.min(getHeight(), dp(getContext(), 23));
+            float top = (getHeight() - height) / 2;
+            float pad = dp(getContext(), 4);
+            float radius = height / 2;
+            paint.setColor(blend(track, active, position));
+            canvas.drawRoundRect(0, top, getWidth(), top + height, radius, radius, paint);
+            float x = radius + (getWidth() - height) * position;
+            float halfWidth = radius - pad + dp(getContext(), 4) * stretch;
+            float halfHeight = radius - pad - dp(getContext(), 1) * stretch;
+            paint.setColor(thumb);
+            canvas.drawRoundRect(x - halfWidth, top + radius - halfHeight, x + halfWidth,
+                    top + radius + halfHeight, halfHeight, halfHeight, paint);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            if (motion != null) motion.end();
+            super.onDetachedFromWindow();
+        }
+
+        @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            if (isClickable()) {
+                info.setClassName("android.widget.Switch");
+                info.setCheckable(true);
+                info.setChecked(Boolean.TRUE.equals(checked));
+            }
+        }
+    }
+
     static final class Bubble extends LinearLayout {
+        static final String[] COLORS = {"Theme", "Slate", "Ocean", "Plum"};
+        private static final int[] SURFACES = {0, 0xff20262e, 0xff142f3f, 0xff36283d};
         private final MicIcon icon;
         private final TextView label;
+        private final LiquidToggle toggle;
+        private final TextView more;
+        private int currentBackground, cardOutline, iconBackground;
+        private boolean classic;
 
         Bubble(Context context) {
             super(context);
             setGravity(Gravity.CENTER);
             setPadding(dp(context, 8), 0, dp(context, 8), 0);
+            setElevation(dp(context, 3));
             icon = new MicIcon(context);
-            addView(icon, new LayoutParams(dp(context, 24), dp(context, 24)));
+            addView(icon, new LayoutParams(dp(context, 30), dp(context, 30)));
             label = new TextView(context);
             label.setTextSize(12);
             label.setTextColor(INK);
             label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             label.setSingleLine();
             label.setEllipsize(TextUtils.TruncateAt.END);
-            label.setPadding(dp(context, 6), 0, 0, 0);
+            label.setPadding(dp(context, 6), 0, dp(context, 7), 0);
             label.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            addView(label);
+            addView(label, new LayoutParams(0, -2, 1));
+            toggle = new LiquidToggle(context);
+            toggle.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            addView(toggle, new LayoutParams(dp(context, 36), dp(context, 23)));
+            more = new TextView(context);
+            more.setText("···");
+            more.setGravity(Gravity.CENTER);
+            more.setTextSize(22);
+            more.setContentDescription("Floating menu");
+            addView(more, new LayoutParams(dp(context, 48), -1));
+        }
+
+        void setMenuAction(Runnable action) {
+            more.setOnClickListener(view -> action.run());
+            more.setOnLongClickListener(view -> {
+                action.run();
+                return true;
+            });
+        }
+
+        private static boolean extraMenu(SharedPreferences prefs) {
+            return FloatingMicService.action(prefs) == FloatingMicService.TALK
+                    && prefs.getBoolean(FloatingMicService.HOLD_MENU, false);
         }
 
         static int height(SharedPreferences prefs) {
@@ -217,39 +314,75 @@ final class Ui {
         }
 
         static int width(SharedPreferences prefs) {
-            return height(prefs) + (prefs.getBoolean(FloatingMicService.LABEL, false) ? 63 : 0);
+            return height(prefs) + (prefs.getBoolean(FloatingMicService.LABEL, false) ? 115 : 0)
+                    + (extraMenu(prefs) ? 48 : 0);
         }
 
         void render(MicController mic) {
             SharedPreferences prefs = mic.preferences;
             Palette palette = palette(prefs);
-            boolean access = prefs.getBoolean(FloatingMicService.MODE, false);
-            boolean off = mic.blocked() || mic.muted;
-            String state = access && !mic.privacyKnown() ? "Setup"
-                    : mic.blocked() ? "Blocked" : !mic.muteKnown ? "Checking" : mic.muted ? "Muted" : "Unmuted";
-            String action = access ? (mic.softwareBlocked() ? "allow microphone access" : "block microphone access")
-                    : (mic.muted ? "unmute microphone" : "mute microphone");
-            int fore = off ? palette.alertFor(palette.surface) : palette.accentFor(palette.surface);
+            int mode = FloatingMicService.action(prefs);
+            boolean off = mic.hardLock || mic.blocked() || mic.muted;
+            boolean live = mic.muteKnown && !off && (mode != FloatingMicService.ACCESS || mic.privacyKnown());
+            String state = mic.hardLock ? mic.lockVerified() ? "Locked" : "Check lock"
+                    : mode == FloatingMicService.ACCESS && !mic.privacyKnown() ? "Setup"
+                    : mic.blocked() ? "Blocked" : !mic.muteKnown ? "Checking" : mode == FloatingMicService.TALK
+                    ? live ? mic.talking() ? "Talking" : "Mic live" : "Hold to talk" : mic.muted ? "Muted" : "Live";
+            String action = mic.hardLock ? "unlock from Mic Control" : mode == FloatingMicService.TALK ? "hold to talk"
+                    : mode == FloatingMicService.ACCESS ? mic.softwareBlocked() ? "allow microphone access" : "block microphone access"
+                    : mic.muted ? "unmute microphone" : "mute microphone";
+            int color = Math.max(0, Math.min(SURFACES.length - 1, prefs.getInt(FloatingMicService.CARD, 0)));
+            int surface = color == 0 ? palette.surface : SURFACES[color];
+            int ink = color == 0 ? palette.ink : INK;
+            int fore = color == 0 ? off ? palette.alertFor(surface) : palette.accentFor(surface)
+                    : off ? RED : 0xffbdebd6;
             int opacityIndex = Math.max(0, Math.min(2, prefs.getInt(FloatingMicService.OPACITY, 2)));
             int opacity = FloatingMicService.OPACITIES[opacityIndex];
-            int background = (Math.round(255 * opacity / 100f) << 24) | (palette.surface & 0xffffff);
+            int background = (Math.round(255 * opacity / 100f) << 24) | (surface & 0xffffff);
             Context context = getContext();
             setMinimumWidth(dp(context, width(prefs)));
             setMinimumHeight(dp(context, height(prefs)));
-            setBackground(touch(context, background, 14, fore));
-            icon.style(off, fore, palette.surface);
-            label.setTextColor(palette.ink);
+            boolean oldStyle = prefs.getBoolean(FloatingMicService.CLASSIC, false);
+            int outline = oldStyle ? fore : blend(surface, ink, .18f);
+            if (currentBackground != background || cardOutline != outline || classic != oldStyle) {
+                currentBackground = background;
+                cardOutline = outline;
+                setBackground(touch(context, background, oldStyle ? 14 : 15, outline));
+            }
+            int inset = oldStyle ? surface : blend(surface, fore, .15f);
+            if (iconBackground != inset || classic != oldStyle) {
+                iconBackground = inset;
+                int size = dp(context, oldStyle ? 24 : 30);
+                icon.setLayoutParams(new LayoutParams(size, size));
+                icon.setBackground(oldStyle ? null : shape(context, inset, 9, 0));
+            }
+            classic = oldStyle;
+            icon.style(off, fore, inset);
+            icon.locked(mic.lockVerified());
+            label.setTextColor(ink);
             label.setTypeface(palette.face(context, 500));
             label.setTextSize(palette.textSize(12));
             label.setText(state);
-            label.setVisibility(prefs.getBoolean(FloatingMicService.LABEL, false) ? VISIBLE : GONE);
+            boolean expanded = prefs.getBoolean(FloatingMicService.LABEL, false);
+            label.setVisibility(expanded ? VISIBLE : GONE);
+            toggle.setVisibility(expanded ? VISIBLE : GONE);
+            toggle.show(live, blend(surface, ink, .27f), blend(surface, fore, .48f), ink);
+            more.setTextColor(ink);
+            more.setVisibility(extraMenu(prefs) ? VISIBLE : GONE);
             setContentDescription("Mic Control floating button, " + state + ", " + action);
         }
+    }
+
+    static int blend(int from, int to, float amount) {
+        return Color.rgb(Math.round(Color.red(from) + (Color.red(to) - Color.red(from)) * amount),
+                Math.round(Color.green(from) + (Color.green(to) - Color.green(from)) * amount),
+                Math.round(Color.blue(from) + (Color.blue(to) - Color.blue(from)) * amount));
     }
 
     static final class MicIcon extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private boolean slashed;
+        private boolean locked;
         private int ink = INK;
         private int ground = Palette.GLACIER.surface;
         private float slash;
@@ -267,6 +400,12 @@ final class Ui {
             ink = foreground;
             ground = background;
             if (stateChanged) updateSlash(off ? 1f : 0f);
+            invalidate();
+        }
+
+        void locked(boolean value) {
+            if (locked == value) return;
+            locked = value;
             invalidate();
         }
 
@@ -298,6 +437,17 @@ final class Ui {
             canvas.translate((getWidth() - size) / 2, (getHeight() - size) / 2);
             canvas.scale(size / 24f, size / 24f);
             paint.setColor(ink);
+            if (locked) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(1.5f);
+                canvas.drawRoundRect(8.7f, 5.1f, 15.3f, 14.3f, 3.3f, 3.3f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawRoundRect(6.9f, 10.4f, 17.1f, 18.7f, 1.9f, 1.9f, paint);
+                paint.setColor(ground);
+                canvas.drawCircle(12, 14.4f, 1, paint);
+                canvas.restore();
+                return;
+            }
             paint.setStyle(Paint.Style.FILL);
             canvas.drawRoundRect(9, 3, 15, 14, 3, 3, paint);
             paint.setStyle(Paint.Style.STROKE);

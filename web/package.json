@@ -2,11 +2,13 @@
   "name": "mic-control-showcase",
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i showcase.css -o ../docs/assets/showcase.css --minify"
+    "art": "node art.cjs",
+    "test": "node check.cjs"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.3.5",
-    "daisyui": "5.8.3",
-    "tailwindcss": "4.3.5"
+    "jsqr": "1.4.0",
+    "playwright-core": "1.61.1",
+    "pngjs": "7.0.0",
+    "qrcode": "1.5.4"
   }
 }

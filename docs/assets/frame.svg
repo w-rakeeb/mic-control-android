@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 960" fill="none">
+  <defs>
+    <linearGradient id="edge" x2="1" y2=".06">
+      <stop stop-color="#2a303e"/><stop offset=".009" stop-color="#151820"/><stop offset=".017" stop-color="#9299a5"/><stop offset=".024" stop-color="#2b303a"/>
+      <stop offset=".055" stop-color="#6a737e"/><stop offset=".18" stop-color="#181b25"/><stop offset=".71" stop-color="#565d67"/><stop offset=".89" stop-color="#adb0b5"/><stop offset=".97" stop-color="#363b43"/><stop offset="1" stop-color="#a1a9b3"/>
+    </linearGradient>
+    <linearGradient id="rail" x1=".4" y1="0" x2=".6" y2="1">
+      <stop stop-color="#eff7ff"/><stop offset=".017" stop-color="#545c6c"/><stop offset=".04" stop-color="#bec6d6"/><stop offset=".066" stop-color="#555e6b"/><stop offset=".16" stop-color="#0d1017"/><stop offset=".36" stop-color="#454b54"/><stop offset=".61" stop-color="#909ba7"/><stop offset=".76" stop-color="#202532"/><stop offset=".91" stop-color="#353944"/><stop offset=".96" stop-color="#c6cfdc"/><stop offset=".983" stop-color="#393e49"/><stop offset="1" stop-color="#151b29"/>
+    </linearGradient>
+    <linearGradient id="key">
+      <stop stop-color="#080c12"/><stop offset=".43" stop-color="#a2a9b3"/><stop offset=".65" stop-color="#333843"/><stop offset="1" stop-color="#0b1019"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".65" cy=".33"><stop stop-color="#364d62"/><stop offset=".42" stop-color="#0c1623"/><stop offset="1" stop-color="#020304"/></radialGradient>
+  </defs>
+  <g fill="url(#key)"><rect x="0" y="220" width="10" height="63" rx="4"/><rect x="450" y="180" width="10" height="131" rx="4"/><rect x="450" y="365" width="10" height="80" rx="4"/></g>
+  <rect x="4" y="2" width="452" height="956" rx="69" fill="url(#edge)" stroke="url(#rail)" stroke-width="2"/>
+  <rect x="6" y="3" width="448" height="954" rx="67" stroke="url(#rail)" stroke-width="3"/>
+  <rect x="9" y="5" width="442" height="950" rx="65" fill="#020305" stroke="#101217" stroke-width="3"/>
+  <rect x="10" y="6" width="440" height="948" rx="64" stroke="url(#rail)" stroke-width="1.6"/>
+  <rect x="187" y="7" width="86" height="3" rx="1.5" fill="#0f1219"/>
+  <path d="M4 107h5m-5 740h5m442-740h5m-5 740h5" stroke="#080b11" stroke-width="5"/>
+</svg>

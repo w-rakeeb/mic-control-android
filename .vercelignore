@@ -1,0 +1,14 @@
+work/
+release/
+source/
+web/
+*.apk
+*.p12
+*.keystore
+*.jks
+*.ps1
+*.md
+*.txt
+!docs/assets/*.txt
+.env*
+.vercel/

@@ -2,7 +2,7 @@
   "name": "mic-control-showcase",
   "private": true,
   "scripts": {
-    "art": "node art.cjs",
+    "art": "node art.cjs && node repository-art.cjs",
     "test": "node check.cjs"
   },
   "devDependencies": {

@@ -1,88 +1,79 @@
-# Mic Control for Android
+<p align="center">
+  <a href="https://mic-control-android.vercel.app/"><img src="docs/assets/mic.svg" width="76" height="76" alt="Mic Control"></a>
+</p>
+<h1 align="center">Mic Control</h1>
+<p align="center"><strong>Mute your Android microphone without leaving the call.</strong></p>
+<p align="center">
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/w-rakeeb/mic-control-android?label=release&amp;color=9fc4ff&amp;labelColor=29374b"></a>
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases"><img alt="Total release asset downloads" src="https://img.shields.io/github/downloads/w-rakeeb/mic-control-android/total?color=85e0c8&amp;labelColor=29374b"></a>
+  <img alt="Android 12 or later" src="https://img.shields.io/badge/Android-12%2B-ffc391?labelColor=29374b">
+  <a href="guides/controls.md#advanced-controls"><img alt="Shizuku is optional" src="https://img.shields.io/badge/Shizuku-optional-cab8ff?labelColor=29374b"></a>
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><img alt="APK size 834 KiB" src="https://img.shields.io/badge/APK-834%20KiB-ffb6cd?labelColor=29374b"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk"><strong>Download Mic Control 1.7.2</strong></a> &nbsp; · &nbsp;
+  <a href="https://mic-control-android.vercel.app/#controls">Try the floating menu</a> &nbsp; · &nbsp;
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.7.2">Release notes</a>
+</p>
+<p align="center">
+  <a href="guides/controls.md">User guide</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="guides/build.md">Build the app</a> ·
+  <a href="https://github.com/w-rakeeb/mic-control-android/discussions">Discussions</a> ·
+  <a href="SUPPORT.md">Support</a>
+</p>
 
-[![Mic Control for Android on a phone showing Quick mute, floating controls and Hard Lock](docs/images/cover.png)](https://mic-control-android.vercel.app/)
-
-**[Download the signed APK](https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk)** · [Explore the website](https://mic-control-android.vercel.app/) · [Release notes](https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.7.2) · [Report an issue](https://github.com/w-rakeeb/mic-control-android/issues)
-
-Mic Control puts a microphone button over your Android apps. Tap it to mute, or hold to speak and release to mute again. Quick mute and push to talk work without Shizuku.
-
-**Android 12+** · **Version 1.7.2** · **834 KiB** · [SHA-256](https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/SHA256SUMS.txt)
+[![Mic Control on two Android phones showing Quick mute and the floating button editor](showcase/mic-control.png)](https://mic-control-android.vercel.app/)
 
 ## Get started
 
-1. Download the APK on your phone. Open it and follow the installation prompt. If Android asks, allow installs from the app that opened the file.
-2. Tap **Mute microphone** to try Quick mute. Tap again to unmute.
-3. Tap **Show button** and allow display over other apps. Drag the floating button to move it.
-4. Open **Customize** to choose **Push to talk** or enable **Hold for floating menu**.
+1. [Download the signed APK](https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk) and open it on Android 12 or later. If prompted, allow installation from the app that opened the file.
+2. Tap **Show button** and allow Mic Control to display over other apps. Drag the mic to a comfortable spot.
+3. Start a test call. Tap the floating mic to mute, then tap again to unmute. For **Push to talk**, open **Customize → Button action** and select it instead.
 
-Install later releases over your existing copy to keep your settings. You can install 1.7.2 over the signed 1.0.0 release.
+Quick mute and push to talk work without Shizuku. The app requests neither audio recording nor internet access. [Check the permissions](PRIVACY.md) · [Verify the APK](SECURITY.md#verify-a-download)
 
-## Inside the app
+## Choose how you mute
 
-[![Three phones showing the floating button editor, Touch Lock gestures and theme picker](docs/images/options-art.png)](https://mic-control-android.vercel.app/#screens)
+| When you want to… | Choose | How it works |
+| --- | --- | --- |
+| Step away from a call | **Quick mute** | Tap once to mute Android audio input and again to unmute. |
+| Speak only while holding the mic | **Push to talk** | Release to mute. A hold ends after 30 seconds. |
+| Block microphone access across apps | **Mic access** | Open Android privacy settings or use Shizuku for a direct toggle. |
+| Reapply a privacy block if it changes | **Hard Lock** | The service checks the privacy switch while Shizuku is connected. Confirm to release the lock. |
 
-Open the full-resolution OnePlus 15 screenshots for [Microphone](docs/screenshots/home.png), [Floating button](docs/screenshots/custom.png), [Settings](docs/screenshots/settings.png) and [Themes](docs/screenshots/themes.png).
+> [!NOTE]
+> Call apps and Bluetooth headsets can change the audio route. Test your setup before relying on mute. Android controls emergency-call access.
 
-Choose an icon or a labeled button, adjust size and opacity, and set the card color. The ten themes include Instrument Serif, General Sans, Geist, Satoshi, Cal Sans and Inter.
+## Keep the controls within reach
 
-## Controls
+[![The floating microphone and five labeled shortcuts available with advanced controls](docs/images/shortcuts.png)](https://mic-control-android.vercel.app/#controls)
 
-[![The five hold-menu actions around the floating mic button, with advanced controls enabled](docs/images/shortcuts.png)](https://mic-control-android.vercel.app/#controls)
+Turn on **Customize → Hold for floating menu**. In Push to talk mode, use the three dots to open the same menu.
 
-Hold the floating button for shortcuts. In Push to talk mode, use the three dots instead. Hard Lock appears when advanced controls are enabled.
+- **Touch Lock** catches accidental taps and swipes. Choose a hold or three taps to release it. The shield pauses on the lock screen and resumes after you unlock the phone.
+- **Hide floating** removes the button while keeping your current mic settings.
+- **Quit app** restores your previous mic settings and closes the service.
 
-| Control | What happens |
-| --- | --- |
-| **Quick mute** | Changes Android’s audio mute setting. The active service monitors and reapplies a mute you set in the app. |
-| **Push to talk** | Hold to speak for up to 30 seconds. Releasing the button mutes again. Android mic access must be allowed. |
-| **Mic access** | Open Android privacy settings, or use Shizuku to toggle Android’s microphone privacy switch directly. |
-| **Hard Lock** | Uses Shizuku to reapply a microphone privacy block if it changes. Confirm to release the lock. |
-| **Touch Lock** | Catches taps and edge swipes. The shield pauses on the lock screen and returns after you unlock your phone. Use the configured hold or three-tap gesture to dismiss it. |
-| **Hide floating** | Removes the floating button and leaves your mic settings alone. |
-| **Quit app** | Restores the audio mute and microphone access settings saved before the app changed them, then closes the button and service. |
+[Set up Touch Lock](guides/controls.md#touch-lock) · [Connect Shizuku](guides/controls.md#advanced-controls) · [Troubleshoot a call](SUPPORT.md)
 
-In **Settings**, choose **Keep floating after Recents clear** to keep the service running after you swipe away the task. Android may stop background services. The floating button stays off after a reboot until you enable it again.
+## Make it yours
 
-**Per-app audio settings** opens Android’s microphone permission and notification controls for a selected app. Separate media volume depends on device support.
+[![Floating button options, Touch Lock settings and the theme picker on three Android devices](docs/images/options-art.png)](https://mic-control-android.vercel.app/#screens)
 
-## Privacy and permissions
+Choose between two mic icons, add a label, and adjust the button size, opacity and color. Pick from ten app themes, including six with their own typefaces.
 
-The [app manifest](source/AndroidManifest.xml) requests neither audio recording nor internet access. The app uses Android’s audio settings and a foreground service. Enable optional permissions only for features you use.
+<p align="center">
+  <a href="docs/screenshots/home.png">Microphone</a> ·
+  <a href="docs/screenshots/custom.png">Floating button</a> ·
+  <a href="docs/screenshots/settings.png">Settings</a> ·
+  <a href="docs/screenshots/themes.png">Themes</a>
+</p>
 
-- **Display over other apps** lets the floating button appear over calls and other apps.
-- **Accessibility** is optional for Touch Lock. Enable **Mic Control Touch Lock** in Android Accessibility, choose the unlock gesture in Settings, then select **Lock touches**. The [service configuration](source/res/xml/touch_lock_accessibility.xml) disables window content retrieval.
-- **Shizuku** enables advanced mic access and Hard Lock. [Set up Shizuku](https://shizuku.rikka.app/guide/setup/), turn on **Advanced controls with Shizuku** in Settings and authorize Mic Control.
+## Project and community
 
-Call apps, Bluetooth devices and Android versions may handle audio differently. Hard Lock depends on a running service and Shizuku. Android controls emergency-call access. Test your own call setup before relying on mute. [Android microphone privacy controls](https://developer.android.com/training/permissions/explaining-access#toggles)
+[Ask a question](https://github.com/w-rakeeb/mic-control-android/discussions/categories/q-a) · [Suggest a feature](https://github.com/w-rakeeb/mic-control-android/discussions/categories/ideas) · [Report a bug](https://github.com/w-rakeeb/mic-control-android/issues/new/choose) · [Report a security concern privately](SECURITY.md)
 
-## Build and verify
+The Android app lives in [source](source). The [build guide](guides/build.md) covers the Windows toolchain, tests and signing. The [product website](https://mic-control-android.vercel.app/) is built from [docs](docs), with artwork and browser checks in [web](web).
 
-On Windows, use JDK 21, Android SDK Platform 36 and Build-Tools 36.0.0. From the repository root, run PowerShell with the paths to your SDK and JDK.
-
-```powershell
-.\Build.ps1 -Sdk 'C:\Android\Sdk' -Jdk 'C:\Java\jdk-21'
-```
-
-The script checks the privacy parser, Hard Lock and radial layout, then signs and verifies `release\Mic Control.apk`. It creates a local signing key under `work` on first use. Keep your key private. A locally signed build cannot update an APK signed by another key.
-
-To verify the downloaded release, compare the output below with [SHA256SUMS.txt](https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/SHA256SUMS.txt).
-
-```powershell
-Get-FileHash .\Mic-Control-1.7.2.apk -Algorithm SHA256
-```
-
-### Website and artwork
-
-The static site lives in [docs](docs) and deploys to Vercel. Its relative URLs also support GitHub Pages. The signed APK stays under GitHub Releases. To regenerate the artwork from the four Android screenshots and test the site with Chrome, run the following from the repository root. Set `CHROME_PATH` if Chrome is installed outside the default Windows location.
-
-```powershell
-npm --prefix web ci
-npm --prefix web run art
-npm --prefix web test
-```
-
-### Credits
-
-- [Shizuku API and third-party notices](THIRD_PARTY_NOTICES.txt)
-- [Bencho Liquid Toggle](https://bencho.dev/blocks/liq-toggle) inspired the native floating control. The Accessibility overlay follows the approach demonstrated by [Nightly Nexus Touch Blocker](https://github.com/NightlyNexus/TouchBlocker).
-- The APK includes licenses for the theme fonts. The build fetches General Sans and Satoshi from [Fontshare](https://www.fontshare.com/licenses/itf-ffl) and keeps the standalone files in the ignored cache. The website uses [Geist](docs/assets/Geist-OFL.txt).
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Credits and third-party licenses](guides/credits.md)

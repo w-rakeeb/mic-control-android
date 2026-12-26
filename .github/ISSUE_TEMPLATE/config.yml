@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/w-rakeeb/mic-control-android/discussions/categories/q-a
+    about: Get help with setup, permissions or audio behavior.
+  - name: Suggest a feature
+    url: https://github.com/w-rakeeb/mic-control-android/discussions/categories/ideas
+    about: Describe a use case or an improvement.
+  - name: Private security report
+    url: https://github.com/w-rakeeb/mic-control-android/security/advisories/new
+    about: Report a possible security or privacy vulnerability privately.

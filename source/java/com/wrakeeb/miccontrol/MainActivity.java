@@ -75,6 +75,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         mic.talk(this, false);
+        mic.cancelConfirmation();
         mic.remove(observer);
         mic.customizing = false;
         mic.notifyViews();
@@ -165,11 +166,7 @@ public final class MainActivity extends Activity {
         primary.addView(description, margin(4, 0));
         mute = button("Mute microphone", () -> {
             if (mic.talkMode()) Toast.makeText(this, "Touch and hold to talk.", Toast.LENGTH_SHORT).show();
-            else {
-                boolean startGuard = !mic.muted && !mic.keepingMute() && !mic.floating;
-                mic.toggle(false);
-                if (startGuard && mic.busy) startControl(FloatingMicService.MONITOR);
-            }
+            else mic.toggle(this, false);
         });
         mute.setOnTouchListener((view, event) -> {
             if (!mic.talkMode()) return false;
@@ -258,7 +255,8 @@ public final class MainActivity extends Activity {
         boolean blocked = mic.blocked();
         boolean muted = mic.muted;
         boolean talkMode = mic.talkMode();
-        quickLabel.setText(talkMode ? "Push to talk" : mic.keepingMute() ? "Maintained mute" : "Quick mute");
+        quickLabel.setText(talkMode ? "Push to talk" : mic.keepingMute() && mic.muteKnown && muted
+                ? "Maintained mute" : "Quick mute");
         Ui.MicState state = blocked ? Ui.MicState.BLOCKED : !mic.muteKnown ? Ui.MicState.CHECKING
                 : muted ? Ui.MicState.MUTED : Ui.MicState.UNMUTED;
         if (state != micState) {
@@ -287,7 +285,8 @@ public final class MainActivity extends Activity {
                 : blocked ? "Allow access under Microphone access." : "Release to mute. Holds end after 30 seconds.");
         description.setVisibility(blocked || mic.hardLock || talkMode ? View.VISIBLE : View.GONE);
         mute.setText(talkMode ? mic.talking() ? "Release to mute" : "Hold to talk"
-                : muted || mic.keepingMute() ? "Unmute microphone" : "Mute microphone");
+                : mic.pending(this, false) ? "Tap again to unmute"
+                : muted ? mic.guarded() ? "Double tap to unmute" : "Unmute microphone" : "Mute microphone");
         mute.setVisibility(blocked || mic.hardLock ? View.GONE : View.VISIBLE);
         mute.setEnabled(mic.muteKnown && !blocked && (!mic.busy || mic.talking()) && !mic.quitting);
         accessValue.setText(mic.privacyKnown() ? blocked ? "Blocked" : "Allowed"
@@ -298,12 +297,14 @@ public final class MainActivity extends Activity {
         else if (mic.connecting()) access.setText("Connecting to Shizuku…");
         else if (mic.privacyKnown()) {
             if (hardwareOnly) access.setText("Hardware switch is off");
-            else access.setText(mic.softwareBlocked() ? "Allow mic access" : "Block mic access");
+            else access.setText(mic.pending(this, true) ? "Tap again to allow access"
+                    : mic.softwareBlocked() ? mic.guarded() ? "Double tap to allow access" : "Allow mic access" : "Block mic access");
         } else access.setText(mic.hasBridge() ? "Refresh mic access" : "Connect Shizuku");
         access.setEnabled(!mic.hardLock && !mic.talking() && !mic.busy && !mic.quitting && !mic.connecting()
                 && (!mic.privacyKnown() || (mic.privacy & PrivacyState.HARDWARE) == 0 || mic.softwareBlocked()));
 
-        floatingHint.setText(talkMode ? "Hold to talk. Drag to move." : "Tap to toggle. Drag to move.");
+        floatingHint.setText(talkMode ? "Hold to talk. Drag to move."
+                : mic.guarded() ? "Tap to mute. Double tap to unmute." : "Tap to toggle. Drag to move.");
         floatingSwitch.show(mic.floating, palette.divider,
                 Ui.blend(palette.background, palette.accentFor(palette.background), .50f),
                 palette.lightChrome ? 0xff151820 : 0xfffafbfc);
@@ -374,7 +375,7 @@ public final class MainActivity extends Activity {
     private void handleAccess() {
         if (!mic.advanced() || !mic.supportsPrivacy) open(new Intent(Settings.ACTION_PRIVACY_SETTINGS));
         else if (!mic.privacyKnown()) mic.requestAccess(this);
-        else mic.toggle(true);
+        else mic.toggle(this, true);
     }
 
     private void toggleFloating() {
@@ -440,7 +441,7 @@ public final class MainActivity extends Activity {
         group(options, "Button action", advanced ? new String[]{"Quick mute", "Mic access", "Push to talk"}
                         : new String[]{"Quick mute", "Push to talk"},
                 advanced ? action : action == FloatingMicService.TALK ? 1 : 0, value -> {
-                    prefs.edit().putInt(FloatingMicService.ACTION, !advanced && value == 1 ? FloatingMicService.TALK : value).apply();
+                    mic.changeMode(!advanced && value == 1 ? FloatingMicService.TALK : value);
                     mic.armTalk();
                     mic.notifyViews();
                 });
@@ -451,7 +452,7 @@ public final class MainActivity extends Activity {
                 prefs.getBoolean(FloatingMicService.CLASSIC, false) ? 0 : 1,
                 value -> prefs.edit().putBoolean(FloatingMicService.CLASSIC, value == 0).apply());
         options.addView(optionSwitch("Hold for floating menu", FloatingMicService.HOLD_MENU, false), margin(10, 0));
-        options.addView(text("In Push to talk mode, open the menu with the three-dot button.", 13, palette.muted, false), margin(0, 8));
+        settingsItem(options, "Menu shortcuts", "Choose and reorder the icons.", this::editShortcuts);
         group(options, "Button size", new String[]{"Small", "Medium", "Large"},
                 prefs.getInt(FloatingMicService.SIZE, 1),
                 value -> prefs.edit().putInt(FloatingMicService.SIZE, value).apply());
@@ -469,7 +470,7 @@ public final class MainActivity extends Activity {
         showPanel(sheet, 664);
     }
 
-    private Switch optionSwitch(String label, String key, boolean initial) {
+    private Switch styledSwitch(String label) {
         Switch control = new Switch(this);
         control.setText(label);
         control.setTextColor(palette.ink);
@@ -479,10 +480,20 @@ public final class MainActivity extends Activity {
         control.setThumbTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
                 new int[]{palette.accentFor(palette.surface), palette.muted}));
         control.setTrackTintList(ColorStateList.valueOf(palette.divider));
+        return control;
+    }
+
+    private Switch optionSwitch(String label, String key, boolean initial) {
+        Switch control = styledSwitch(label);
+        control.setSwitchPadding(dp(8));
         control.setChecked(mic.preferences.getBoolean(key, initial));
         control.setOnCheckedChangeListener((view, checked) -> {
             mic.preferences.edit().putBoolean(key, checked).apply();
             if (MicController.ADVANCED.equals(key)) mic.updateAdvanced();
+            if (MicController.ALERTS.equals(key) && checked && !getSystemService(NotificationManager.class).areNotificationsEnabled())
+                openAlertSettings();
+            mic.cancelConfirmation();
+            mic.notifyViews();
             if (preview != null) preview.render(mic);
         });
         return control;
@@ -501,6 +512,8 @@ public final class MainActivity extends Activity {
             customization.dismiss();
             chooseTheme();
         });
+        settingsItem(settings, "Mute protection", "Unmute gesture, audio routes and alerts", this::showProtection);
+        settingsItem(settings, "Quick Settings tile", "Add Mic mute to the notification shade.", this::addTile);
         settingsHeading(settings, "Floating button");
         settingsItem(settings, "Customize floating button", null, () -> {
             customization.dismiss();
@@ -532,6 +545,144 @@ public final class MainActivity extends Activity {
                 () -> openLink("https://github.com/w-rakeeb/mic-control-android"));
         settingsItem(settings, "Shizuku setup", null, () -> openLink("https://shizuku.rikka.app/guide/setup/"));
         showPanel(sheet, 660);
+    }
+
+    private void addTile() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                getSystemService(StatusBarManager.class).requestAddTileService(
+                        new ComponentName(this, MicTileService.class), "Mic mute",
+                        android.graphics.drawable.Icon.createWithResource(this, R.drawable.menu_mic_block),
+                        getMainExecutor(), result -> {
+                    String message = result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED
+                            ? "Mic mute added" : result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
+                            ? "Already in Quick Settings" : "Use Edit in Quick Settings to add Mic mute.";
+                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+                });
+                return;
+            } catch (RuntimeException ignored) { /* Fall back to Android’s tile editor. */ }
+        }
+        new AlertDialog.Builder(this).setTitle("Add Mic mute")
+                .setMessage("Swipe down twice, tap Edit, then drag Mic mute into your active tiles.")
+                .setPositiveButton("Done", null).show();
+    }
+
+    private void openAlertSettings() {
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        manager.createNotificationChannel(new NotificationChannel(MuteWatchdog.CHANNEL,
+                "Mute protection alerts", NotificationManager.IMPORTANCE_HIGH));
+        Intent intent = new Intent(manager.areNotificationsEnabled()
+                ? Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS : Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+        open(intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                .putExtra(Settings.EXTRA_CHANNEL_ID, MuteWatchdog.CHANNEL));
+    }
+
+    private LinearLayout editor(String title, Runnable back, int height) {
+        customization.dismiss();
+        preview = null;
+        LinearLayout sheet = column();
+        sheet.addView(panelHeader(title, () -> {
+            customization.dismiss();
+            back.run();
+        }));
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout content = column();
+        content.setPadding(dp(20), dp(4), dp(20), dp(18));
+        scroll.addView(content);
+        sheet.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        showPanel(sheet, height);
+        customization.setOnCancelListener(dialog -> {
+            if (customization == dialog) back.run();
+        });
+        return content;
+    }
+
+    private void showProtection() {
+        LinearLayout settings = editor("Mute protection", this::showSettings, 498);
+        settings.addView(optionSwitch("Double tap to unmute", MicController.CONFIRM, true));
+        settings.addView(text("Mute with one tap. Tap the same control twice to unmute or allow access.", 14, palette.muted, false));
+        divider(settings, 15);
+        settings.addView(optionSwitch("Audio route protection", MicController.ROUTES, true), margin(5, 0));
+        settings.addView(text("Recheck mute when Bluetooth, wired audio or the call device changes.", 14, palette.muted, false));
+        divider(settings, 15);
+        settings.addView(optionSwitch("Mute alerts", MicController.ALERTS, true), margin(5, 0));
+        settings.addView(text("Get notified if mute or Hard Lock is interrupted or can’t be verified.", 14, palette.muted, false));
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        NotificationChannel channel = manager.getNotificationChannel(MuteWatchdog.CHANNEL);
+        boolean disabled = !manager.areNotificationsEnabled() || channel != null && channel.getImportance() == NotificationManager.IMPORTANCE_NONE;
+        divider(settings, 15);
+        settingsItem(settings, disabled ? "Enable notifications" : "Alert sound & vibration",
+                disabled ? "Android is blocking alerts." : null, this::openAlertSettings);
+    }
+
+    private void editShortcuts() {
+        LinearLayout body = editor("Menu shortcuts", this::customize, 546);
+        body.addView(optionSwitch("Hold for floating menu", FloatingMicService.HOLD_MENU, false));
+        body.addView(text(mic.talkMode() ? "Use the three dots while in Push to talk." :
+                "Hold the floating button to open these shortcuts.", 14, palette.muted, false));
+        divider(body, 12);
+        LinearLayout items = column();
+        body.addView(items, margin(8, 10));
+        fillShortcuts(items);
+        if (!mic.advanced()) body.addView(text("Hard Lock requires advanced controls.", 13, palette.muted, false), margin(0, 10));
+        body.addView(button("Reset shortcuts", () -> {
+            mic.preferences.edit().remove(RadialMenu.KEY).apply();
+            fillShortcuts(items);
+        }), margin(4, 0));
+    }
+
+    private void saveShortcuts(LinearLayout parent, String keys) {
+        mic.preferences.edit().putString(RadialMenu.KEY, keys).apply();
+        fillShortcuts(parent);
+    }
+
+    private void fillShortcuts(LinearLayout parent) {
+        parent.removeAllViews();
+        String saved = RadialMenu.order(mic.preferences.getString(RadialMenu.KEY, RadialMenu.ALL), true);
+        String selected = RadialMenu.order(saved, mic.advanced());
+        String hiddenLock = !mic.advanced() && saved.contains("L") ? "L" : "";
+        String all = RadialMenu.order(selected + RadialMenu.ALL, mic.advanced());
+        int[] icons = {R.drawable.menu_mic_block, R.drawable.menu_lock, R.drawable.menu_touch,
+                R.drawable.menu_hide, R.drawable.menu_exit};
+        for (int i = 0; i < all.length(); i++) {
+            final int index = i;
+            String key = all.substring(i, i + 1);
+            int type = RadialMenu.ALL.indexOf(key);
+            String name = RadialMenu.LABELS[type];
+            boolean enabled = selected.contains(key);
+            LinearLayout line = row();
+            line.setMinimumHeight(dp(58));
+            ImageView icon = new ImageView(this);
+            icon.setImageResource(icons[type]);
+            icon.setColorFilter(!enabled ? palette.muted : key.equals("Q") ? palette.alertFor(palette.surface) : palette.ink);
+            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            line.addView(icon, new LinearLayout.LayoutParams(dp(21), dp(21)));
+            TextView label = text(name, 15, enabled ? palette.ink : palette.muted, true);
+            label.setPaddingRelative(dp(9), 0, dp(2), 0);
+            line.addView(label, weighted());
+            for (int delta : new int[]{-1, 1}) {
+                int next = index + delta;
+                ImageButton arrow = new ImageButton(this);
+                arrow.setImageResource(R.drawable.ic_order);
+                arrow.setRotation(delta < 0 ? 0 : 180);
+                arrow.setColorFilter(palette.ink);
+                arrow.setContentDescription("Move " + name + (delta < 0 ? " up" : " down"));
+                arrow.setBackground(Ui.touch(this, palette.surface, 10, 0));
+                arrow.setEnabled(enabled && next >= 0 && next < selected.length());
+                arrow.setAlpha(arrow.isEnabled() ? 1f : .22f);
+                if (!enabled) arrow.setVisibility(View.INVISIBLE);
+                arrow.setOnClickListener(v -> saveShortcuts(parent, RadialMenu.move(selected, index, next) + hiddenLock));
+                line.addView(arrow, new LinearLayout.LayoutParams(dp(44), dp(48)));
+            }
+            Switch toggle = styledSwitch("");
+            toggle.setContentDescription(name);
+            toggle.setChecked(enabled);
+            toggle.setEnabled(!enabled || selected.length() > 1);
+            toggle.setOnCheckedChangeListener((b, checked) -> saveShortcuts(parent,
+                    (checked ? selected + key : selected.replace(key, "")) + hiddenLock));
+            line.addView(toggle);
+            parent.addView(line);
+        }
     }
 
     private void settingsHeading(LinearLayout parent, String title) {

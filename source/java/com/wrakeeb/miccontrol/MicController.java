@@ -20,6 +20,12 @@ final class MicController {
     private static final String LOCK_BASELINE = "hard_lock_previous_privacy";
     static final String ADVANCED = "advanced_shizuku";
     private static final String HELD_MUTE = "held_mic_mute";
+    static final String CONFIRM = "confirm_unmute", ROUTES = "check_audio_routes", ALERTS = "watchdog_alerts";
+    private static final String TALK_ARMED = "push_to_talk_armed";
+    private final MuteGuard guard = new MuteGuard();
+    private final Runnable disarm = this::cancelConfirmation;
+    private final RouteMonitor routes;
+    private boolean checkAgain;
     private static MicController instance;
 
     static MicController of(Context context) {
@@ -48,7 +54,7 @@ final class MicController {
 
     private final BroadcastReceiver muteChanged = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent intent) {
-            if (!busy) refresh();
+            requestCheck();
         }
     };
     private final ServiceConnection connection = new ServiceConnection() {
@@ -80,6 +86,7 @@ final class MicController {
     private MicController(Context context) {
         this.context = context;
         audio = context.getSystemService(AudioManager.class);
+        routes = new RouteMonitor(audio, main, this::requestCheck);
         preferences = context.getSharedPreferences("floating", Context.MODE_PRIVATE);
         hardLock = preferences.contains(LOCK_BASELINE);
         SensorPrivacyManager manager = context.getSystemService(SensorPrivacyManager.class);
@@ -107,11 +114,15 @@ final class MicController {
             main.removeCallbacks(poll);
             main.post(poll);
         }
+        updateRoutes();
         observer.run();
     }
 
     void remove(Runnable observer) {
         if (!observers.remove(observer) || !observers.isEmpty()) return;
+        routes.setActive(false);
+        guard.clear();
+        main.removeCallbacks(disarm);
         main.removeCallbacks(poll);
         main.removeCallbacks(timeout);
         context.unregisterReceiver(muteChanged);
@@ -190,8 +201,19 @@ final class MicController {
         notifyViews();
     }
 
+    private void requestCheck() {
+        if (observers.isEmpty()) return;
+        if (reading || busy) checkAgain = true;
+        else refresh();
+    }
+
+    private void updateRoutes() {
+        routes.setActive(!observers.isEmpty() && needsProtection() && preferences.getBoolean(ROUTES, true));
+    }
+
     void refresh() {
         if (busy || reading || observers.isEmpty()) return;
+        checkAgain = false;
         IPrivacyShell active = shell;
         reading = true;
         long revision = actionRevision;
@@ -200,7 +222,8 @@ final class MicController {
             Boolean isMuted = tryMuteState();
             main.post(() -> {
                 reading = false;
-                if (busy || revision != actionRevision || observers.isEmpty()) return;
+                if (checkAgain && !busy) main.post(this::refresh);
+                if (busy || revision != actionRevision || observers.isEmpty() || active != shell) return;
                 boolean changed = muteKnown != (isMuted != null) || isMuted != null && muted != isMuted;
                 muteKnown = isMuted != null;
                 if (muteKnown) muted = isMuted;
@@ -208,12 +231,15 @@ final class MicController {
                     privacy = flags;
                     changed = true;
                 }
-                if (changed) notifyViews();
+                if (changed) {
+                    guard.clear();
+                    notifyViews();
+                }
                 if (hardLock && active == shell && flags != PrivacyState.UNKNOWN
                         && !PrivacyState.softwareBlocked(flags)) enforceLock();
                 if (!hardLock && talkOwner == null && !blocked() && Boolean.FALSE.equals(isMuted)) {
                     if (keepingMute() && automaticMuteAllowed()) changeTalk(false, null);
-                    else if (talkMode() && automaticMuteAllowed()) armTalk();
+                    else if (talkArmed() && automaticMuteAllowed()) armTalk();
                 }
             });
         });
@@ -239,11 +265,35 @@ final class MicController {
     boolean talkMode() { return FloatingMicService.action(preferences) == FloatingMicService.TALK; }
     boolean talking() { return talkOwner != null; }
     boolean keepingMute() { return !talkMode() && preferences.getBoolean(HELD_MUTE, false); }
-    boolean needsProtection() { return hardLock || keepingMute(); }
+    boolean talkArmed() { return talkMode() && preferences.getBoolean(TALK_ARMED, false); }
+    boolean needsProtection() { return hardLock || keepingMute() || talkArmed(); }
+
+    MuteGuard.Risk risk() {
+        return MuteGuard.assess(hardLock, privacy, keepingMute() || talkArmed() && !talking(), muteKnown, muted);
+    }
+
+    boolean guarded() { return preferences.getBoolean(CONFIRM, true); }
+    boolean pending(Object source, boolean access) { return guard.pending(source, access); }
+    void cancelConfirmation() {
+        main.removeCallbacks(disarm);
+        if (guard.clear()) notifyViews();
+    }
+
+    void startMonitor() {
+        if (floating) return;
+        try {
+            context.startForegroundService(new Intent(context, FloatingMicService.class)
+                    .setAction(FloatingMicService.MONITOR));
+        } catch (RuntimeException e) {
+            android.widget.Toast.makeText(context, "Open Mic Control to keep mute protected.", android.widget.Toast.LENGTH_LONG).show();
+        }
+    }
 
     private long actionRevision;
 
     private void begin() {
+        guard.clear();
+        main.removeCallbacks(disarm);
         actionRevision++;
         busy = true;
         notice = "";
@@ -257,6 +307,7 @@ final class MicController {
         busy = false;
         notice = error;
         notifyViews();
+        if (checkAgain) main.post(this::refresh);
     }
 
     private void remember(String key, boolean value) {
@@ -333,19 +384,36 @@ final class MicController {
     }
 
     private boolean automaticMuteAllowed() {
-        int mode = audio.getMode();
-        return mode == AudioManager.MODE_NORMAL || mode == AudioManager.MODE_IN_COMMUNICATION;
+        try {
+            int mode = audio.getMode();
+            return mode == AudioManager.MODE_NORMAL || mode == AudioManager.MODE_IN_COMMUNICATION;
+        } catch (RuntimeException unavailable) { return false; }
+    }
+
+    void changeMode(int next) {
+        cancelConfirmation();
+        SharedPreferences.Editor editor = preferences.edit().putInt(FloatingMicService.ACTION, next);
+        if (talkArmed() && next != FloatingMicService.TALK) {
+            editor.remove(TALK_ARMED).putBoolean(HELD_MUTE, true);
+        }
+        editor.apply();
     }
 
     void armTalk() {
-        if (!talkMode() || hardLock || busy || quitting || talking() || blocked() || !automaticMuteAllowed()) return;
+        if (!talkMode() || hardLock || busy || quitting || talking()) return;
+        if (!talkArmed()) {
+            preferences.edit().putBoolean(TALK_ARMED, true).apply();
+            startMonitor();
+            notifyViews();
+        }
+        if (blocked() || !automaticMuteAllowed() || muteKnown && muted) return;
         changeTalk(false, null);
     }
 
     boolean talk(Object owner, boolean down) {
         if (owner == null) return false;
         if (down) {
-            if (!talkMode() || hardLock || quitting || busy || blocked() || !muteKnown || talkOwner != null) return false;
+            if (!talkArmed() || hardLock || quitting || busy || blocked() || !muteKnown || talkOwner != null) return false;
             talkOwner = owner;
             main.removeCallbacks(talkLimit);
             main.postDelayed(talkLimit, 30_000);
@@ -412,7 +480,7 @@ final class MicController {
                     flags = changePrivacy(active, preferences.getBoolean(ORIGINAL_PRIVACY, true));
                 }
                 if (!preferences.edit().remove(ORIGINAL_MUTE).remove(ORIGINAL_PRIVACY)
-                        .remove(LOCK_BASELINE).remove(HELD_MUTE).commit()) {
+                        .remove(LOCK_BASELINE).remove(HELD_MUTE).remove(TALK_ARMED).commit()) {
                     throw new IllegalStateException("Could not clear the saved microphone session");
                 }
             } catch (Exception e) {
@@ -434,7 +502,7 @@ final class MicController {
         });
     }
 
-    void toggle(boolean deviceAccess) {
+    void toggle(Object source, boolean deviceAccess) {
         if (busy || quitting || hardLock || talking() || !deviceAccess && (!muteKnown || talkMode())) return;
         IPrivacyShell active = shell;
         if (deviceAccess && (active == null || !privacyKnown())) {
@@ -448,7 +516,14 @@ final class MicController {
             return;
         }
         boolean initialMute = muted;
-        boolean target = deviceAccess ? !softwareBlocked() : !keepingMute() && !initialMute;
+        // Never turn a failed re-mute into a request to release protection.
+        boolean target = deviceAccess ? !softwareBlocked() : !initialMute;
+        if (!target && guarded() && !guard.confirm(source, deviceAccess, SystemClock.elapsedRealtime())) {
+            main.removeCallbacks(disarm);
+            main.postDelayed(disarm, MuteGuard.WINDOW);
+            notifyViews();
+            return;
+        }
         begin();
         worker.execute(() -> {
             String error = "";
@@ -460,7 +535,7 @@ final class MicController {
                     if (flags == PrivacyState.UNKNOWN) throw new IllegalStateException("Microphone access unavailable");
                     remember(ORIGINAL_PRIVACY, PrivacyState.softwareBlocked(flags));
                     // Arm the mute before clearing Android’s access block in push-to-talk mode.
-                    if (!target && talkMode()) {
+                    if (!target && (talkMode() || keepingMute())) {
                         Boolean before = tryMuteState();
                         if (before == null) throw new IllegalStateException("Quick mute status unavailable");
                         remember(ORIGINAL_MUTE, before);
@@ -499,7 +574,11 @@ final class MicController {
             final Boolean muteState = isMuted;
             main.post(() -> complete(active, state, muteState, result));
         });
+        if (target && !deviceAccess) startMonitor();
     }
 
-    void notifyViews() { for (Runnable observer : Set.copyOf(observers)) observer.run(); }
+    void notifyViews() {
+        updateRoutes();
+        for (Runnable observer : Set.copyOf(observers)) observer.run();
+    }
 }

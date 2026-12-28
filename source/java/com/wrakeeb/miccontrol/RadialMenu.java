@@ -3,6 +3,24 @@ package com.wrakeeb.miccontrol;
 final class RadialMenu {
     private RadialMenu() {}
 
+    static final String KEY = "menu_shortcuts";
+    static final String ALL = "ALTHQ"; // Access, Lock, Touch, Hide, Quit
+    static final String LABELS[] = {"Mic access", "Hard Lock", "Lock touches", "Hide floating", "Quit app"};
+
+    static String order(String saved, boolean advanced) {
+        StringBuilder items = new StringBuilder();
+        for (char key : saved.toCharArray()) {
+            if (ALL.indexOf(key) < 0 || (!advanced && key == 'L') || items.indexOf(String.valueOf(key)) >= 0) continue;
+            items.append(key);
+        }
+        return items.length() == 0 ? (advanced ? ALL : ALL.replace("L", "")) : items.toString();
+    }
+
+    static String move(String items, int from, int to) {
+        if (from < 0 || to < 0 || from >= items.length() || to >= items.length()) return items;
+        return new StringBuilder(items).deleteCharAt(from).insert(to, items.charAt(from)).toString();
+    }
+
     static int[][] place(int[] area, int[] anchor, int count, int size, int gap) {
         double cx = (anchor[0] + anchor[2]) / 2.0;
         double cy = (anchor[1] + anchor[3]) / 2.0;

@@ -318,12 +318,17 @@ final class Ui {
                     + (extraMenu(prefs) ? 48 : 0);
         }
 
+        void confirming() {
+            label.setText("Tap again");
+            setContentDescription("Mic Control floating button, tap again to confirm");
+        }
+
         void render(MicController mic) {
             SharedPreferences prefs = mic.preferences;
             Palette palette = palette(prefs);
             int mode = FloatingMicService.action(prefs);
-            boolean off = mic.hardLock || mic.blocked() || mic.muted;
-            boolean live = mic.muteKnown && !off && (mode != FloatingMicService.ACCESS || mic.privacyKnown());
+            boolean off = mic.hardLock ? mic.lockVerified() : mic.blocked() || mic.muteKnown && mic.muted;
+            boolean live = !mic.hardLock && mic.muteKnown && !off && (mode != FloatingMicService.ACCESS || mic.privacyKnown());
             String state = mic.hardLock ? mic.lockVerified() ? "Locked" : "Check lock"
                     : mode == FloatingMicService.ACCESS && !mic.privacyKnown() ? "Setup"
                     : mic.blocked() ? "Blocked" : !mic.muteKnown ? "Checking" : mode == FloatingMicService.TALK
@@ -336,6 +341,9 @@ final class Ui {
             int ink = color == 0 ? palette.ink : INK;
             int fore = color == 0 ? off ? palette.alertFor(surface) : palette.accentFor(surface)
                     : off ? RED : 0xffbdebd6;
+            if (mic.hardLock && !mic.lockVerified() || !mic.muteKnown && !mic.blocked()) {
+                fore = palette.alertFor(surface);
+            }
             int opacityIndex = Math.max(0, Math.min(2, prefs.getInt(FloatingMicService.OPACITY, 2)));
             int opacity = FloatingMicService.OPACITIES[opacityIndex];
             int background = (Math.round(255 * opacity / 100f) << 24) | (surface & 0xffffff);

@@ -24,6 +24,7 @@ public final class FloatingMicService extends Service {
     static final int[] SIZES = {48, 56, 68};
     static final int[] OPACITIES = {70, 85, 100};
     private MicController mic;
+    private MuteWatchdog watchdog;
     private WindowManager windows;
     private WindowManager.LayoutParams layout;
     private Ui.Bubble bubble;
@@ -40,7 +41,11 @@ public final class FloatingMicService extends Service {
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked()) mic.talk(this, true);
     };
     private final SharedPreferences.OnSharedPreferenceChangeListener options = (p, key) -> {
-        if (ACTION.equals(key) || HOLD_MENU.equals(key)) cancelHold();
+        if (ACTION.equals(key) || HOLD_MENU.equals(key) || RadialMenu.KEY.equals(key)) {
+            cancelHold();
+            closeMenu();
+            mic.cancelConfirmation();
+        }
         if (SIZE.equals(key) || LABEL.equals(key) || OPACITY.equals(key) || CARD.equals(key)
                 || ACTION.equals(key) || HOLD_MENU.equals(key) || CLASSIC.equals(key) || MicController.ADVANCED.equals(key)
                 || X.equals(key) || Y.equals(key) || "appearance_palette".equals(key)) {
@@ -52,6 +57,7 @@ public final class FloatingMicService extends Service {
         @Override public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 cancelHold();
+                mic.cancelConfirmation();
                 closeMenu();
                 if (bubble != null) bubble.setVisibility(View.INVISIBLE);
             }
@@ -67,6 +73,7 @@ public final class FloatingMicService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         mic = MicController.of(this);
+        watchdog = new MuteWatchdog(this, mic);
     }
 
     static int action(SharedPreferences prefs) {
@@ -128,7 +135,9 @@ public final class FloatingMicService extends Service {
 
     private String protectionTitle() {
         if (mic.hardLock) return mic.lockVerified() ? "Microphone locked" : "Hard Lock needs attention";
-        if (mic.keepingMute()) return mic.muted ? "Microphone mute maintained" : "Checking microphone mute";
+        if (mic.talking()) return "Push to talk active";
+        if (mic.keepingMute() || mic.talkArmed()) return !mic.muteKnown ? "Checking microphone mute"
+                : mic.muted ? "Microphone muted" : "Check microphone mute";
         return "Floating microphone control";
     }
 
@@ -176,7 +185,13 @@ public final class FloatingMicService extends Service {
                         : "Allow microphone access in Mic Control first.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            mic.toggle(access);
+            mic.toggle(this, access);
+            if (mic.pending(this, access)) {
+                bubble.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+                if (!mic.preferences.getBoolean(LABEL, false)) {
+                    Toast.makeText(this, access ? "Tap again to allow mic access" : "Tap again to unmute", Toast.LENGTH_SHORT).show();
+                }
+            }
         });
         bubble.setOnTouchListener((view, event) -> drag(event));
         layout = new WindowManager.LayoutParams(
@@ -241,6 +256,7 @@ public final class FloatingMicService extends Service {
                 if (!dragging && Math.hypot(dx, dy) > ViewConfiguration.get(this).getScaledTouchSlop()) dragging = true;
                 if (dragging) {
                     cancelHold();
+                    mic.cancelConfirmation();
                     bubble.setPressed(false);
                     Rect space = travel();
                     layout.x = Math.max(space.left, Math.min(space.right, startX + Math.round(dx)));
@@ -289,6 +305,7 @@ public final class FloatingMicService extends Service {
         if (bubble == null || !bubble.isShown() || !holdMenu() || menu != null
                 || getSystemService(KeyguardManager.class).isKeyguardLocked()) return;
         cancelHold();
+        mic.cancelConfirmation();
         Ui.Palette palette = Ui.palette(mic.preferences);
         FrameLayout panel = new FrameLayout(this) {
             @Override public boolean dispatchKeyEvent(KeyEvent event) {
@@ -304,22 +321,36 @@ public final class FloatingMicService extends Service {
             closeMenu();
             return true;
         });
-        int micIcon = mic.hardLock || (mic.privacyKnown() && !mic.softwareBlocked())
-                ? R.drawable.menu_mic_block : R.drawable.menu_mic;
-        menuAction(panel, palette, micIcon,
-                mic.hardLock ? "Mic access locked" : !mic.privacyKnown() ? "Android mic access"
-                : mic.softwareBlocked() ? "Allow mic access" : "Block mic access", !mic.hardLock && !mic.busy, () -> {
-            if (mic.privacyKnown()) mic.toggle(true);
-            else openApp(MainActivity.OPEN_ACCESS);
-        });
-        if (mic.advanced()) menuAction(panel, palette, R.drawable.menu_lock,
-                mic.hardLock ? "Release Hard Lock" : "Enable Hard Lock", !mic.busy, () -> {
-            if (mic.hardLock || !mic.privacyKnown()) openApp(MainActivity.OPEN_LOCK);
-            else mic.setHardLock(true);
-        });
-        menuAction(panel, palette, R.drawable.menu_touch, "Lock touches", true, this::lockTouches);
-        menuAction(panel, palette, R.drawable.menu_hide, "Hide floating", true, this::hide);
-        menuAction(panel, palette, R.drawable.menu_exit, "Exit", !mic.busy, () -> openApp(MainActivity.OPEN_QUIT));
+        String order = RadialMenu.order(mic.preferences.getString(RadialMenu.KEY, RadialMenu.ALL), mic.advanced());
+        for (char key : order.toCharArray()) {
+            switch (key) {
+                case 'A':
+                    boolean allow = mic.softwareBlocked();
+                    menuAction(panel, palette, allow ? R.drawable.menu_mic : R.drawable.menu_mic_block,
+                            mic.hardLock ? "Mic access locked" : !mic.privacyKnown() ? "Android mic access"
+                            : allow ? "Allow mic access" : "Block mic access", !mic.hardLock && !mic.busy, () -> {
+                        if (!mic.privacyKnown() || mic.softwareBlocked() && mic.guarded()) openApp(MainActivity.OPEN_ACCESS);
+                        else if (allow == mic.softwareBlocked()) mic.toggle(this, true);
+                    });
+                    break;
+                case 'L':
+                    menuAction(panel, palette, R.drawable.menu_lock,
+                            mic.hardLock ? "Release Hard Lock" : "Enable Hard Lock", !mic.busy, () -> {
+                        if (mic.hardLock || !mic.privacyKnown()) openApp(MainActivity.OPEN_LOCK);
+                        else mic.setHardLock(true);
+                    });
+                    break;
+                case 'T':
+                    menuAction(panel, palette, R.drawable.menu_touch, "Lock touches", true, this::lockTouches);
+                    break;
+                case 'H':
+                    menuAction(panel, palette, R.drawable.menu_hide, "Hide floating", true, this::hide);
+                    break;
+                case 'Q':
+                    menuAction(panel, palette, R.drawable.menu_exit, "Quit app", !mic.busy, () -> openApp(MainActivity.OPEN_QUIT));
+                    break;
+            }
+        }
 
         Rect limits = travel();
         int right = limits.right + layout.width, bottom = limits.bottom + layout.height;
@@ -405,6 +436,7 @@ public final class FloatingMicService extends Service {
     }
 
     private void render() {
+        watchdog.evaluate(false);
         if (stopWhenIdle && !mic.needsProtection() && !mic.busy && bubble == null) stopSelf();
         if (notificationTitle != null) {
             String title = protectionTitle();
@@ -415,6 +447,7 @@ public final class FloatingMicService extends Service {
         }
         if (bubble == null) return;
         bubble.render(mic);
+        if (mic.pending(this, action(mic.preferences) == ACCESS)) bubble.confirming();
         visibleWhenUnlocked();
     }
 
@@ -490,6 +523,7 @@ public final class FloatingMicService extends Service {
         if (attached != null) {
             mic.preferences.unregisterOnSharedPreferenceChangeListener(options);
             mic.floating = false;
+            if (mic.pending(this, false) || mic.pending(this, true)) mic.cancelConfirmation();
             attached.removeCallbacks(beginTalk);
             attached.removeCallbacks(openHoldMenu);
             mic.talk(this, false);
@@ -500,6 +534,7 @@ public final class FloatingMicService extends Service {
 
     @Override public void onDestroy() {
         if (screenRegistered) unregisterReceiver(screen);
+        watchdog.clear();
         notificationTitle = null;
         stopWhenIdle = false;
         if (observed) mic.remove(observer);

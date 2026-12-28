@@ -1,12 +1,26 @@
 # Mic Control user guide
 
-[Download for Android 12+](https://github.com/w-rakeeb/mic-control-android/releases/download/v1.7.2/Mic-Control-1.7.2.apk) · [Try the menu](https://mic-control-android.vercel.app/#controls) · [Troubleshooting](../SUPPORT.md)
+[Download for Android 12+](https://github.com/w-rakeeb/mic-control-android/releases/download/v1.8.0/Mic-Control-1.8.0.apk) · [Try the menu](https://mic-control-android.vercel.app/#controls) · [Troubleshooting](../SUPPORT.md)
 
 ## Start with Quick mute
 
 Open the signed APK and follow Android’s installation prompts. If you already have the official build, install the new release over it to keep your settings. [Verify a download](../SECURITY.md#verify-a-download)
 
-Tap **Mute microphone** on the main screen. The status should change to **Muted**. Tap **Unmute microphone** to switch back. The running service checks and reapplies the mute you set in Mic Control. A call app can have its own separate mute button.
+Tap **Mute microphone** on the main screen. The status should change to **Muted**. Double tap the same button to switch back. The running service checks and reapplies the mute you set in Mic Control. A call app can have its own separate mute button.
+
+## Mute protection
+
+In **Settings → Mute protection** you can change three options. All three start enabled.
+
+- **Double tap to unmute** gives you 1.5 seconds to confirm on the same control. It also applies when allowing mic access through Mic Control. Tapping once on the floating button and once on the home screen won’t unmute. Push to talk keeps its hold gesture.
+- **Audio route protection** checks mute after a Bluetooth or wired device connects or disconnects, or the call changes audio devices. The service also checks periodically while it runs.
+- **Mute alerts** warns you if mute or Hard Lock is interrupted or can’t be confirmed. Allow notifications and use **Alert sound & vibration** to adjust delivery. If an alert appears, check the mic in your call app too.
+
+[View Mute protection](../docs/screenshots/protection.png) · [View Settings](../docs/screenshots/settings.png)
+
+## Quick Settings tile
+
+Open **Settings → Quick Settings tile** and add **Mic mute**. If Android doesn’t show an add prompt, swipe down twice, tap **Edit** and drag the tile into place. Unlock the phone to use it. Tap once to mute and double tap to unmute by default. When Hard Lock, a mic block or Push to talk is active, the tile opens Mic Control.
 
 ## Floating button
 
@@ -14,10 +28,11 @@ Tap **Mute microphone** on the main screen. The status should change to **Muted*
 2. Drag the button out of the way. Under **Customize**, choose **Snap to screen edge** or **Reset position**.
 3. Select **Icon only** or **With label**, a mic icon, size, opacity and card color. The preview shows your choices.
 4. Turn on **Hold for floating menu** to reach the shortcuts. Use the three dots in Push to talk mode.
+5. In **Customize → Menu shortcuts**, use the switches to choose actions and the arrows to reorder them. Keep at least one shortcut. **Reset shortcuts** restores the original layout. Hard Lock appears when advanced controls are on.
 
 Under **Settings**, enable **Keep floating after Recents clear** to keep the button when you dismiss the app from Recents. Android can still stop the service. After a reboot, open the app and tap **Show button** again.
 
-[See the button editor](../docs/screenshots/custom.png) · [Explore the five shortcuts](https://mic-control-android.vercel.app/#controls)
+[Explore the five shortcuts](https://mic-control-android.vercel.app/#controls)
 
 ## Push to talk
 

@@ -36,9 +36,9 @@ async function draw() {
         <div class="copy">
           <div class="word"><img src="assets/mic.svg" alt="">Mic Control</div>
           <div class="heading">Tap to mute.<br>Hold to talk.</div>
-          <div class="sub">A floating microphone button<br>for Android 12 and up.</div>
+          <div class="sub">Double tap to unmute.<br>New in 1.8.0 for Android 12+.</div>
         </div>
-        <div class="device handset back"><img src="screenshots/custom.png" alt=""></div>
+        <div class="device handset back"><img src="screenshots/protection.png" alt=""></div>
         <div class="device handset front"><img src="screenshots/home.png" alt=""></div>`;
       const group=document.querySelector('.trace g');
       for(let i=0;i<26;i++){

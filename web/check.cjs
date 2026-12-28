@@ -33,7 +33,7 @@ for (const [file, width, height] of [
 }
 const release = 'https://github.com/w-rakeeb/mic-control-android/releases/';
 const qr = PNG.sync.read(fs.readFileSync(path.join(root,'assets/download-qr.png')));
-assert.equal(jsQR(qr.data,qr.width,qr.height).data, release+'tag/v1.7.2');
+assert.equal(jsQR(qr.data,qr.width,qr.height).data, release+'tag/v1.8.0');
 const output = path.resolve(__dirname,'../work/launch/verification');
 fs.mkdirSync(output,{recursive:true});
 const target = process.env.SITE_URL || pathToFileURL(path.join(root,'index.html')).href;
@@ -50,7 +50,7 @@ async function check() {
       await page.evaluate(async()=>{await document.fonts.ready});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       assert.equal(await page.locator('a.action').count(), 2);
-      assert.equal(await page.locator('a.action').first().getAttribute('href'),release+'download/v1.7.2/Mic-Control-1.7.2.apk');
+      assert.equal(await page.locator('a.action').first().getAttribute('href'),release+'download/v1.8.0/Mic-Control-1.8.0.apk');
       if(width<741) {
         await page.locator('#nav-trigger').click();
         await page.locator('nav a[href="#controls"]').click();
@@ -61,6 +61,22 @@ async function check() {
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('#qr-panel').isVisible(),false);
       }
+      const button = page.locator('.demo-panel button');
+      const state = page.locator('.demo-panel strong');
+      await button.click();
+      assert.equal(await state.innerText(), 'Muted');
+      await button.click();
+      assert.equal(await state.innerText(), 'Muted');
+      if(width===1440) {
+        await page.waitForFunction(()=>document.querySelector('.demo-panel button').textContent==='Double tap to unmute');
+        await button.click();
+        assert.equal(await state.innerText(), 'Muted');
+      }
+      await page.waitForTimeout(150);
+      await button.click();
+      assert.equal(await state.innerText(), 'Unmuted');
+      await page.locator('.protection a').click();
+      assert.equal(await page.locator('.gallery a').getAttribute('href').then(url=>url.endsWith('/screenshots/protection.png')),true);
       for(const key of await page.locator('.dial button').all()) {
         await key.locator('img').click();
         assert.equal(await key.getAttribute('aria-pressed'),'true');
@@ -89,7 +105,7 @@ async function check() {
         await page.bringToFront();
       }
       await page.keyboard.press('ArrowRight');
-      assert.equal(await page.locator('#viewer span').textContent(),'Floating button');
+      assert.equal(await page.locator('#viewer span').textContent(),'Mute protection');
       await page.locator('[data-move="-1"]').click();
       assert.equal(await page.locator('#viewer span').textContent(),'Microphone');
       await page.locator('#viewer form button').click();
@@ -98,7 +114,7 @@ async function check() {
         await question.click();
       }
       await page.locator('details').first().evaluate(e=>e.open=true);
-      await page.locator('[data-preview="custom"]').click();
+      await page.locator('[data-preview="protection"]').click();
       await page.locator('.dial [data-key="mic"]').click();
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.screenshot({path:path.join(output,width+'.jpg'),quality:85,fullPage:true});

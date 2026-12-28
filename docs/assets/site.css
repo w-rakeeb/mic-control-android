@@ -52,6 +52,23 @@ h3{font-size:clamp(26px,2.2vw,36px);letter-spacing:-.035em}
 .device img{position:absolute;top:1.875%;left:3.91304%;width:92.17392%;height:96.25%;border-radius:12.7%/5.83%;background:#0a0a0a}
 .device:after{content:"";position:absolute;top:3.73%;left:48.2%;width:3.6%;aspect-ratio:1;background:#010204;border-radius:50%}
 .stage .device{width:clamp(265px,min(24.6vw,36vh),410px);transform:rotate(8deg)}
+.protection{display:grid;grid-template-columns:1.13fr 1fr;gap:8%;align-items:center;border-top:1px solid #273142;padding-block:clamp(74px,7vw,122px)}
+.protection h2{font-size:clamp(38px,4.3vw,68px);max-width:12ch}
+.protection p{color:var(--dim);max-width:48ch;margin:20px 0;line-height:1.55}
+.protection .edition{font-weight:600;color:var(--blue);margin:0 0 14px}
+.protection .text-link{font-size:16px;color:var(--blue)}
+.demo{width:100%;max-width:470px;justify-self:center}
+.demo-panel{padding:clamp(20px,2vw,34px);border-radius:24px;background:#e6e3e2;color:#151515;font-weight:560;transition:background-color .18s}
+.demo-panel[data-muted]{background:#ffc9c6;color:#351310}
+.demo-panel>div{position:relative}
+.demo-panel span{font-size:16px}
+.demo-panel strong{display:block;line-height:1.1;font-size:clamp(34px,3.7vw,57px);letter-spacing:-.05em;margin:8px 0 28px}
+.demo-panel img{position:absolute;right:0;top:12%;filter:brightness(.13);width:14%}
+.demo-panel button{display:block;font-size:clamp(16px,1.45vw,20px);width:100%;background:#212121;color:#fff;min-height:60px;border-radius:10px;font-weight:550;user-select:none}
+.demo-panel button:focus-visible{outline-color:#31548c}
+.demo-panel[data-muted] button{background:#591f21}
+.demo figcaption{text-align:center;font-size:15px;color:var(--dim);margin-top:18px}
+@media(max-width:740px){.protection{display:flex;flex-direction:column;gap:34px;align-items:center;padding-block:56px;font-size:17px}.protection>div{width:100%}}
 .console,.setup{background:var(--blue);color:#111c30}
 .console .wrap,.screens,.setup .wrap,.faq{padding-block:clamp(88px,9vw,150px)}
 .console .wrap,.setup .wrap,.faq{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}

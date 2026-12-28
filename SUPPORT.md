@@ -8,6 +8,9 @@
 | --- | --- |
 | The floating button disappeared | Check **Display over other apps**, then tap **Show button**. Turn on **Keep floating after Recents clear**. After reboot, show the button again. |
 | Holding the button starts talking | Push to talk uses the hold gesture. Tap the three dots to open the menu. For Quick mute, enable **Customize → Hold for floating menu**. |
+| One tap won’t unmute | Double tap the same control within 1.5 seconds, or change **Settings → Mute protection**. |
+| Mute alerts are silent | Check **Settings → Mute protection → Mute alerts** and Android’s notification settings for Mic Control. |
+| The tile is missing | In Android Quick Settings, tap **Edit** and look for **Mic mute**. |
 | The mic stays silent | Check the call app’s mute button, Android mic access, hardware switches and Hard Lock. Select Quick mute if you were using Push to talk. |
 | A call app resets mute | Test the phone and headset separately. Quick mute changes Android audio settings. For a privacy block, see [Hard Lock](guides/controls.md#advanced-controls). |
 | Touch Lock stops after unlock | Check that **Mic Control Touch Lock** remains enabled in Android Accessibility. If Android stopped the service, start a new session. |

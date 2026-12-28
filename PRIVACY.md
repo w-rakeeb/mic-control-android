@@ -1,10 +1,12 @@
 # Mic Control privacy and permissions
 
-This document describes the Android app in version 1.7.2. Its [manifest](source/AndroidManifest.xml) requests neither audio recording nor internet access. Mic Control changes Android audio settings. It does not record calls, upload audio or require an account.
+This document describes the Android app in version 1.8.0. Its [manifest](source/AndroidManifest.xml) requests neither audio recording nor internet access. Mic Control changes Android audio settings. It does not record calls, upload audio or require an account.
 
 ## What stays on the device
 
 Mic Control saves appearance preferences, floating button settings and the microphone state it needs to restore when you quit. The [controller](source/java/com/wrakeeb/miccontrol/MicController.java) clears the saved session state after a successful restore. Android app backup is disabled in the manifest.
+
+Audio route protection listens for device and call route changes while mute protection is active. It does not save device names or identifiers. Menu order and protection preferences stay on the phone.
 
 The per-app settings picker queries launchable apps locally. Selecting a result opens Android’s own permission, notification or sound settings.
 
@@ -13,8 +15,9 @@ The per-app settings picker queries launchable apps locally. Selecting a result 
 | Feature | Access | Purpose |
 | --- | --- | --- |
 | Quick mute and push to talk | Modify audio settings | Read and change Android’s microphone mute state. |
+| Quick Settings tile | Android Quick Settings | Let Android display the optional Mic mute tile and send taps to Mic Control. |
 | Floating button | Display over other apps | Place the movable mic and its menu over other apps. |
-| Background controls | Foreground service and notifications | Keep the button and active mute checks running and show their status. |
+| Background controls | Foreground service and notifications | Keep the button and mute checks running. Warn when mute or Hard Lock is interrupted or unverified. |
 | Touch Lock | Optional Accessibility service | Show a shield that intercepts touches. The [service configuration](source/res/xml/touch_lock_accessibility.xml) disables window content retrieval. |
 | Mic access and Hard Lock | Optional Shizuku authorization | Read and change microphone privacy for the current Android profile. See the [privacy bridge](source/java/com/wrakeeb/miccontrol/PrivacyShell.java). |
 

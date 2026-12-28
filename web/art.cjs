@@ -43,10 +43,10 @@ write('assets/wave.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12
 const device = (key,style) => '<div class="device" style="'+style+'"><img src="screenshots/'+key+'.png"></div>';
 const mark = '<div class="brand"><img width="44" src="assets/mic.svg">Mic Control</div>';
 const wave = '<img class="wave" src="assets/wave.svg">';
-const intro = mark+'<h1>Mute without<br>leaving the call.</h1><div class="caption">Floating mic controls for Android 12+</div>';
+const intro = mark+'<h1>Mute without<br>leaving the call.</h1><div class="caption">Mic Control 1.8.0 for Android 12+</div>';
 const launch = wave+'<div class="copy">'+intro+'</div>'+device('home','right:124px;top:43px;width:264px;transform:rotate(8deg)');
 const feature = (title,body,key) => '<article><h2>'+title+'</h2><p>'+body+'</p>'+device(key,'width:323px;top:192px;left:38.5px')+'</article>';
-const trio = feature('Floating button','Tap to mute or hold to talk.','custom')+feature('Touch Lock','Choose how to unlock.','settings')+feature('Ten themes','Pair type with color.','themes');
+const trio = feature('Mute protection','Choose how to unmute.','protection')+feature('Quick Settings','Add the Mic mute tile.','settings')+feature('Ten themes','Pair type with color.','themes');
 const dial = actions.map((key,i) => {
   const angle = (100+(i-1)*40)*Math.PI/180;
   const x = i===0 ? 990 : 990+210*Math.cos(angle);
@@ -54,10 +54,10 @@ const dial = actions.map((key,i) => {
   const labels=['Quick mute','Mic access','Hard Lock','Lock touches','Hide floating','Quit app'];
   return '<div class="shortcut key'+i+'" style="left:'+x+'px;top:'+y+'px"><img src="assets/'+key+'-key.svg"><span>'+labels[i]+'</span></div>';
 }).join('');
-const shortcuts = '<div class="copy"><h2>One hold.<br>Five shortcuts.</h2><p>Keep the controls you use most<br>over the app you’re already in.</p></div>'+dial;
+const shortcuts = '<div class="copy"><h2>Your menu.<br>Your order.</h2><p>Choose up to five shortcuts.<br>Hold the mic to reach them.</p></div>'+dial;
 async function render() {
   await exportIcon();
-  await QR.toFile(path.join(docs,'assets/download-qr.png'),'https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.7.2',{width:512,margin:4,errorCorrectionLevel:'M',color:{dark:'#0a0d13'}});
+  await QR.toFile(path.join(docs,'assets/download-qr.png'),'https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.8.0',{width:512,margin:4,errorCorrectionLevel:'M',color:{dark:'#0a0d13'}});
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'});
   try {
     const page = await browser.newPage({viewport:{width:1200,height:900},deviceScaleFactor:density,reducedMotion:'reduce'});

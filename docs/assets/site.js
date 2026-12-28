@@ -24,6 +24,36 @@ document.addEventListener('keydown', e => {
   }
 });
 
+// Simulate the Android gesture locally without requesting a media stream.
+const demo = one('.demo-panel');
+const demoButton = demo.querySelector('button');
+let firstTap = null;
+let expiry;
+function clearTap() {
+  clearTimeout(expiry);
+  firstTap = null;
+  demoButton.textContent = demo.hasAttribute('data-muted') ? 'Double tap to unmute' : 'Mute microphone';
+}
+demoButton.addEventListener('click', () => {
+  const muted = demo.hasAttribute('data-muted');
+  const now = performance.now();
+  if (muted && (firstTap === null || now - firstTap > 1500)) {
+    clearTimeout(expiry);
+    firstTap = now;
+    demoButton.textContent = 'Tap again to unmute';
+    expiry = setTimeout(clearTap, 1500);
+    return;
+  }
+  if (muted && now - firstTap < 90) return;
+  demo.toggleAttribute('data-muted', !muted);
+  demo.querySelector('strong').textContent = muted ? 'Unmuted' : 'Muted';
+  demo.querySelector('img').src = muted ? 'assets/mic-key.svg' : 'assets/mic_block-key.svg';
+  clearTap();
+});
+demoButton.onblur = clearTap;
+demoButton.onkeydown = e => { if (e.repeat) e.preventDefault() };
+one('.demo').hidden = false;
+
 const descriptions = {
   mic: one('.readout p').textContent,
   mic_block: 'Block microphone access through Android’s privacy switch. With Shizuku connected you can change it directly. Otherwise, open Android privacy settings.',
@@ -68,6 +98,7 @@ all('[data-step]').forEach(button => {
   button.onclick = () => select(current + Number(button.dataset.step));
 });
 select(1);
+one('.protection a').onclick = () => select(choices.findIndex(choice => choice.dataset.preview === 'protection'));
 choices.forEach((choice, i) => choice.onclick = e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();

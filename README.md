@@ -3,24 +3,11 @@
 </p>
 <h1 align="center">Mic Control</h1>
 <p align="center"><strong>Mute your Android microphone without leaving the call.</strong></p>
+
 <p align="center">
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/w-rakeeb/mic-control-android"></a>
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases"><img alt="Total release asset downloads" src="https://img.shields.io/github/downloads/w-rakeeb/mic-control-android/total"></a>
-  <img alt="Android 12 or later" src="https://img.shields.io/static/v1?label=Android&amp;message=12%2B">
-  <a href="guides/controls.md#advanced-controls"><img alt="Shizuku is optional" src="https://img.shields.io/static/v1?label=Shizuku&amp;message=optional"></a>
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.8.0/Mic-Control-1.8.0.apk"><img alt="APK size 846 KiB" src="https://img.shields.io/static/v1?label=APK&amp;message=846%20KiB"></a>
-</p>
-<p align="center">
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/download/v1.8.0/Mic-Control-1.8.0.apk"><strong>Download&nbsp;APK</strong></a> ·
+  <a href="https://github.com/w-rakeeb/mic-control-android/releases/latest"><strong>Download&nbsp;APK</strong></a> ·
   <a href="https://mic-control-android.vercel.app/#controls">Live&nbsp;tour</a> ·
-  <a href="https://github.com/w-rakeeb/mic-control-android/releases/tag/v1.8.0">Release&nbsp;notes</a>
-</p>
-<p align="center">
-  <a href="guides/controls.md">User guide</a> ·
-  <a href="PRIVACY.md">Privacy</a> ·
-  <a href="guides/build.md">Build&nbsp;the&nbsp;app</a> ·
-  <a href="https://github.com/w-rakeeb/mic-control-android/discussions">Discussions</a> ·
-  <a href="SUPPORT.md">Support</a>
+  <a href="https://github.com/w-rakeeb/PulseMute">PulseMute for Windows</a>
 </p>
 
 [![Mic Control on two Android phones showing Quick mute and Mute protection](showcase/mic-control.png)](https://raw.githubusercontent.com/w-rakeeb/mic-control-android/main/showcase/mic-control.png)
@@ -40,11 +27,19 @@
 
 ## Get started
 
-1. [Download the signed APK](https://github.com/w-rakeeb/mic-control-android/releases/download/v1.8.0/Mic-Control-1.8.0.apk) and open it on Android 12 or later. If prompted, allow installation from the app that opened the file.
+1. [Download the signed APK](https://github.com/w-rakeeb/mic-control-android/releases/latest) and open it on Android 12 or later. If prompted, allow installation from the app that opened the file.
 2. Tap **Show button** and allow Mic Control to display over other apps. Drag the mic to a comfortable spot.
 3. Start a test call. Tap the floating mic to mute, then double tap to unmute. For **Push to talk**, open **Customize → Button action** and select it instead.
 
 Quick mute and push to talk work without Shizuku. The app requests neither audio recording nor internet access. [Check the permissions](PRIVACY.md)
+
+<p align="center">
+  <a href="guides/controls.md">User guide</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="guides/build.md">Build&nbsp;the&nbsp;app</a> ·
+  <a href="https://github.com/w-rakeeb/mic-control-android/discussions">Discussions</a> ·
+  <a href="SUPPORT.md">Support</a>
+</p>
 
 ## Choose how you mute
 
